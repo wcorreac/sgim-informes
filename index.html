@@ -1818,6 +1818,33 @@
     setTimeout(function () { div.remove(); }, 4200);
   }
 
+  function formatearFechaCorta(val, incluirHora) {
+    if (!val) return '';
+    const s = String(val).trim();
+    // Si ya está en formato DD/MM/AAAA
+    if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) return s;
+    // Si viene en formato YYYY-MM-DD HH:mm:ss
+    const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/);
+    if (mIso) {
+      const base = mIso[3] + '/' + mIso[2] + '/' + mIso[1];
+      return (incluirHora && mIso[4]) ? (base + ' ' + mIso[4]) : base;
+    }
+    // Si Google Sheets devolvió Date.toString() (ej: "Thu Jun 23 1994 00:00:00 GMT-0500...")
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      if (incluirHora) {
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return dd + '/' + mm + '/' + yyyy + ((hh !== '00' || mi !== '00') ? (' ' + hh + ':' + mi) : '');
+      }
+      return dd + '/' + mm + '/' + yyyy;
+    }
+    return s;
+  }
+
   function esc(str) {
     return String(str === null || str === undefined ? '' : str)
       .replace(/&/g, '&amp;')
@@ -2212,7 +2239,7 @@
             '</div>' +
             '<div class="change-right">' +
               '<div>' + badgeCat(c.categoriaNueva) + '</div>' +
-              '<div class="change-date">' + esc((c.fechaRegistro || '').slice(0, 16)) + '</div>' +
+              '<div class="change-date">' + esc(formatearFechaCorta(c.fechaRegistro, true)) + '</div>' +
             '</div>' +
           '</div>';
         }).join('');
@@ -2823,8 +2850,8 @@
     document.getElementById('m-int-pa').value = p ? p.paContinuo : 'NO';
     document.getElementById('m-int-estado').value = p ? p.estado : 'ACTIVO';
     document.getElementById('m-int-motivo').value = '';
-    document.getElementById('m-int-fnac').value = p ? (p.fechaNacimiento || '') : '';
-    document.getElementById('m-int-fbaut').value = p ? (p.fechaBautismo || '') : '';
+    document.getElementById('m-int-fnac').value = p ? formatearFechaCorta(p.fechaNacimiento, false) : '';
+    document.getElementById('m-int-fbaut').value = p ? formatearFechaCorta(p.fechaBautismo, false) : '';
     document.getElementById('m-int-sexo').value = p ? (p.sexo || '') : '';
     document.getElementById('m-int-esp').value = p ? (p.esperanza !== undefined ? p.esperanza : 'Otras ovejas') : 'Otras ovejas';
     document.getElementById('m-int-nomb').value = p ? (p.nombramiento || '') : '';
@@ -3184,10 +3211,10 @@
 
     // Cabecera oficial S-21-S (11/23)
     setTxt('900_1_Text_SanSerif', p.nombre || '');
-    setTxt('900_2_Text_SanSerif', p.fechaNacimiento || '');
+    setTxt('900_2_Text_SanSerif', formatearFechaCorta(p.fechaNacimiento, false));
     setChk('900_3_CheckBox', p.sexo === 'Hombre');
     setChk('900_4_CheckBox', p.sexo === 'Mujer');
-    setTxt('900_5_Text_SanSerif', p.fechaBautismo || '');
+    setTxt('900_5_Text_SanSerif', formatearFechaCorta(p.fechaBautismo, false));
     setChk('900_6_CheckBox', p.esperanza === 'Otras ovejas');
     setChk('900_7_CheckBox', p.esperanza === 'Ungido');
     setChk('900_8_CheckBox', p.nombramiento === 'Anciano');
