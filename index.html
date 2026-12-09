@@ -3530,16 +3530,17 @@
       const s1 = await rpc('apiObtenerReporteS1', [STATE.token, idPeriodo], 'Calculando consolidado mensual S-1...');
       const promGuardado = s1.promedioAsistenciaFinSemana !== '' && s1.promedioAsistenciaFinSemana !== undefined
         ? String(s1.promedioAsistenciaFinSemana) : '';
-      const notaAsis = promGuardado
-        ? 'Promedio detectado automáticamente desde Asistencia (S-3): ' + promGuardado + ' (puedes confirmarlo o modificarlo):'
-        : 'Aún no registraste asistencia S-3 para este mes. Puedes ingresarlo aquí o dejarlo vacío para editarlo luego en el PDF:';
-      const asistenciaInput = prompt(
-        'Reporte Mensual S-1 — ' + s1.tituloMes + '\n' +
-        'Grupos con registro: ' + s1.gruposConRegistro + ' de ' + s1.gruposActivos + '\n\n' +
-        notaAsis,
-        promGuardado
-      );
-      if (asistenciaInput === null) return;
+      let asistenciaInput = promGuardado;
+      if (!asistenciaInput) {
+        const respAsis = prompt(
+          'Reporte Mensual S-1 — ' + s1.tituloMes + '\n' +
+          'Grupos con registro: ' + s1.gruposConRegistro + ' de ' + s1.gruposActivos + '\n\n' +
+          'Aún no registraste asistencia S-3 para este mes. Puedes ingresarlo aquí o dejarlo vacío para editarlo luego en el PDF:',
+          ''
+        );
+        if (respAsis === null) return;
+        asistenciaInput = respAsis;
+      }
 
       mostrarLoader('Generando PDF editable S-1...');
       const pdfDoc = await PDFLib.PDFDocument.create();
