@@ -2,8 +2,937 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title><?= appName ?></title>
-  <?!= include('Styles'); ?>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#16294b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <script src="config.js"></script>
+  <title>SGIM Congregaci&#243;n</title>
+  <style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --border: #e2e8f0;
+    --border-soft: #edf2f7;
+    --text: #0f172a;
+    --text-soft: #334155;
+    --muted: #64748b;
+
+    --navy-950: #0f1f3a;
+    --navy-900: #16294b;
+    --navy-800: #1e355e;
+    --navy-active: #2e5b9e;
+
+    --primary: #1d63c4;
+    --primary-dark: #154e9e;
+    --primary-soft: #e8f1fc;
+    --success: #16a34a;
+    --success-soft: #eafaf1;
+    --warning: #d97706;
+    --warning-soft: #fff7e6;
+    --danger: #dc2626;
+    --danger-soft: #fdecec;
+    --purple: #7c3aed;
+    --purple-soft: #f3eeff;
+    --teal: #0d9488;
+
+    --sidebar-w: 242px;
+    --topbar-h: 58px;
+    --radius: 14px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ==================== LOGIN ==================== */
+  .login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(145deg, #0f1f3a 0%, #1d3c70 55%, #16294b 100%);
+  }
+  .login-card {
+    width: 100%;
+    max-width: 410px;
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 34px 30px;
+    box-shadow: 0 24px 60px rgba(8, 17, 34, 0.38);
+  }
+  .login-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #16294b, #2563eb);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 20px rgba(29, 99, 196, 0.25);
+  }
+  .login-card h1 { margin: 0 0 6px; font-size: 22px; color: var(--navy-950); }
+  .login-card p { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
+
+  /* ==================== APP LAYOUT (SIDEBAR + MAIN) ==================== */
+  .app-layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, #142748 0%, #0f1f3a 100%);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    transition: transform 0.22s ease;
+    box-shadow: 4px 0 18px rgba(10, 20, 40, 0.14);
+  }
+
+  .sidebar-brand {
+    padding: 20px 18px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .sidebar-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+  .sidebar-brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.15;
+    letter-spacing: -0.2px;
+  }
+  .sidebar-brand-sub {
+    font-size: 11.5px;
+    color: #94a3b8;
+    margin-top: 3px;
+  }
+
+  .sidebar-nav {
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    transition: all 0.16s ease;
+    width: 100%;
+  }
+  .nav-tab svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
+  .nav-tab:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+  }
+  .nav-tab.active {
+    background: linear-gradient(90deg, #2e5fa8 0%, #3b74c6 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  }
+  .nav-tab.active svg { opacity: 1; }
+
+  .sidebar-footer {
+    padding: 18px 16px 22px;
+    text-align: center;
+    color: #64748b;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .sidebar-footer-emblem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.65;
+  }
+  .sidebar-footer-label {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 55;
+  }
+
+  /* ==================== MAIN COLUMN + TOPBAR ==================== */
+  .main-wrapper {
+    flex: 1;
+    margin-left: var(--sidebar-w);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    height: var(--topbar-h);
+    background: linear-gradient(90deg, #182d52 0%, #1d355d 100%);
+    color: #ffffff;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    color: #ffffff;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topbar-role-badge {
+    font-size: 12px;
+    color: #cbd5e1;
+    font-weight: 500;
+  }
+
+  .user-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .user-pill {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 6px 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #ffffff;
+  }
+  .user-pill svg { width: 16px; height: 16px; opacity: 0.9; }
+
+  .btn-top {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f1f5f9;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-top:hover { background: rgba(255, 255, 255, 0.2); }
+  .btn-top svg { width: 14px; height: 14px; }
+
+  /* ==================== CONTENT CONTAINER & HEADERS ==================== */
+  .container {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 22px 24px 48px;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .page-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .page-title-icon {
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .page-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--navy-950);
+    letter-spacing: -0.3px;
+  }
+  .page-subtitle {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .page-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .inline-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+
+  /* ==================== CARDS ==================== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .card-title-row svg { color: var(--primary); width: 20px; height: 20px; flex-shrink: 0; }
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy-950);
+  }
+  .card-subtitle {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+
+  /* ==================== PASTEL KPI CARDS (MOCKUP STYLE) ==================== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .kpi-pastel {
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease;
+  }
+  .kpi-pastel:hover { transform: translateY(-1px); }
+  .kpi-blue { background: linear-gradient(135deg, #eef6ff 0%, #e4f0ff 100%); }
+  .kpi-green { background: linear-gradient(135deg, #edfaf2 0%, #e1f7ea 100%); }
+  .kpi-amber { background: linear-gradient(135deg, #fff8e7 0%, #fef2d6 100%); }
+  .kpi-purple { background: linear-gradient(135deg, #f3efff 0%, #ebe4ff 100%); }
+
+  .kpi-icon-box {
+    width: 50px;
+    height: 50px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .kpi-blue .kpi-icon-box { background: rgba(29, 99, 196, 0.14); color: #1d63c4; }
+  .kpi-green .kpi-icon-box { background: rgba(22, 163, 74, 0.14); color: #16a34a; }
+  .kpi-amber .kpi-icon-box { background: rgba(217, 119, 6, 0.16); color: #d97706; }
+  .kpi-purple .kpi-icon-box { background: rgba(124, 58, 237, 0.14); color: #7c3aed; }
+  .kpi-icon-box svg { width: 26px; height: 26px; }
+
+  .kpi-body { min-width: 0; }
+  .kpi-label { font-size: 13px; color: var(--text-soft); font-weight: 600; }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--navy-950); line-height: 1.15; margin-top: 2px; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* ==================== LEGEND + SEARCH BAR ==================== */
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--text-soft);
+    font-weight: 500;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot-green { background: #16a34a; }
+  .dot-amber { background: #f59e0b; }
+  .dot-red { background: #ef4444; }
+  .dot-blue { background: #1d63c4; }
+  .dot-purple { background: #7c3aed; }
+
+  .search-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    width: 15px;
+    height: 15px;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+  .search-wrap input {
+    padding-left: 32px !important;
+    min-width: 190px;
+    background: #f8fafc;
+  }
+
+  /* ==================== PROGRESS BAR ==================== */
+  .prog-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 125px;
+  }
+  .prog-track {
+    flex: 1;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb, #16a34a);
+    transition: width 0.3s ease;
+  }
+  .prog-pct {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-soft);
+    min-width: 34px;
+    text-align: right;
+  }
+
+  /* ==================== SVG CHART ==================== */
+  .chart-box {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    padding-top: 6px;
+  }
+  .chart-svg {
+    width: 100%;
+    height: auto;
+    max-height: 240px;
+    display: block;
+  }
+
+  /* ==================== RECENT CHANGES LIST ==================== */
+  .change-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    border-radius: 10px;
+    transition: background 0.14s;
+  }
+  .change-item:hover { background: #f8fafc; }
+  .change-item:last-child { border-bottom: none; }
+  .change-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #eef2f7;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .avatar-circle svg { width: 18px; height: 18px; }
+  .change-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .change-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .change-date {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  /* ==================== FORMS & CONTROLS ==================== */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 145px; }
+  .field.grow { flex: 1; min-width: 200px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+  input[type="text"], input[type="password"], input[type="number"], input[type="email"], select, textarea {
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 8px 12px;
+    border: 1px solid #d5dde8;
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 99, 196, 0.14);
+  }
+  input:disabled, select:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  /* ==================== BUTTONS ==================== */
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 8px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn svg { width: 15px; height: 15px; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(180deg, #1d6fd6 0%, #1559b5 100%);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(21, 89, 181, 0.25);
+  }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #175eb8 0%, #114a98 100%); }
+  .btn-soft-blue {
+    background: #e8f1fc;
+    color: #1d5bb8;
+    border-color: #d3e5fb;
+  }
+  .btn-soft-blue:hover:not(:disabled) { background: #d8e9fc; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-success:hover:not(:disabled) { background: #15803d; }
+  .btn-warning { background: #d97706; color: #fff; }
+  .btn-warning:hover:not(:disabled) { background: #b45309; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+  .btn-outline { background: #ffffff; border-color: #d5dde8; color: var(--text-soft); }
+  .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
+
+  /* ==================== BADGES ==================== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.15px;
+  }
+  .cat-PR { background: #f1eaff; color: #6d28d9; }
+  .cat-PA { background: #fef3c7; color: #b45309; }
+  .cat-PUB { background: #e0edff; color: #1d4ed8; }
+  .cat-PNB { background: #ccfbf1; color: #0f766e; }
+  .cat-INACTIVO { background: #e2e8f0; color: #475569; }
+  .cat-TRASLADADO { background: #fee2e2; color: #b91c1c; }
+
+  .est-APROBADO { background: #dcfce7; color: #15803d; }
+  .est-ENVIADO { background: #dbeafe; color: #1d4ed8; }
+  .est-BORRADOR { background: #fef3c7; color: #b45309; }
+  .est-OBSERVADO { background: #ffedd5; color: #c2410c; }
+  .est-SIN_INICIAR { background: #fdeaea; color: #c53030; }
+  .est-ABIERTO { background: #dcfce7; color: #15803d; }
+  .est-CERRADO { background: #e2e8f0; color: #475569; }
+  .est-ACTIVO { background: #dcfce7; color: #15803d; }
+  .est-INACTIVO { background: #fee2e2; color: #b91c1c; }
+
+  /* ==================== TABLES ==================== */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border-soft);
+    border-radius: 11px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    background: #f5f8fc;
+    color: #334155;
+    font-weight: 700;
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    font-size: 12.5px;
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #f8fafd; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+
+  .row-changed { background: #fffbeb !important; }
+  .prev-hint { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  .prev-hint.diff { color: #b45309; font-weight: 600; }
+
+  .num-input { width: 76px; text-align: center; padding: 6px 6px !important; }
+  .obs-input { min-width: 130px; width: 100%; padding: 6px 8px !important; }
+
+  /* ==================== ALERTS & SUMMARY STRIP ==================== */
+  .alert {
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+  .alert-warn { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+  .alert-success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .alert-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+  .summary-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #f5f8fc;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .sum-chip {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sum-chip strong { font-size: 14px; }
+
+  /* ==================== TIMELINE & PRIV CARDS ==================== */
+  .timeline-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #f5f8fc;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+  }
+  .timeline-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .priv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .priv-card {
+    border: 1px solid var(--border-soft);
+    border-radius: 11px;
+    padding: 13px;
+    background: #f8fafd;
+  }
+  .priv-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .priv-months { font-size: 12px; color: var(--muted); }
+
+  /* ==================== STICKY ACTIONS ==================== */
+  .sticky-actions {
+    position: sticky;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid var(--border);
+    padding: 12px 18px;
+    margin: 14px -20px -20px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 20;
+  }
+
+  /* ==================== MODAL ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal {
+    background: #ffffff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+  }
+  .modal h3 { margin: 0 0 14px; font-size: 17px; color: var(--navy-950); }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  /* ==================== LOADER & TOAST ==================== */
+  .loader-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.72);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 200;
+  }
+  .spinner {
+    width: 38px;
+    height: 38px;
+    border: 4px solid #cbd5e1;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast-container {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 360px;
+  }
+  .toast {
+    padding: 12px 16px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    animation: fadeIn 0.2s ease;
+  }
+  .toast-ok { background: #16a34a; }
+  .toast-err { background: #dc2626; }
+  .toast-info { background: #16294b; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--navy-950);
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+    text-align: left;
+    font-size: inherit;
+  }
+  .link-btn:hover { color: var(--primary); text-decoration: underline; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+  .two-col-eq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+  .two-col > *, .two-col-eq > *, .tab-panel { min-width: 0; max-width: 100%; }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col, .two-col-eq { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 860px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main-wrapper { margin-left: 0; width: 100%; }
+    .mobile-menu-btn { display: inline-flex; flex-shrink: 0; }
+    .topbar { padding: 0 12px; gap: 8px; }
+    .topbar-role-badge { display: none; }
+    .container { padding: 14px 12px 44px; }
+    .card { padding: 14px; }
+    .sticky-actions { margin: 12px -14px -14px; padding: 10px 14px; }
+    .page-header { gap: 10px; }
+    .page-title { font-size: 19px; }
+    .page-controls { width: 100%; }
+    .search-wrap, .search-wrap input { width: 100%; min-width: 0; }
+    .field, .field.grow { min-width: 0; width: 100%; }
+  }
+  @media (max-width: 540px) {
+    .kpi-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .kpi-pastel { padding: 14px 16px; }
+    .kpi-value { font-size: 24px; }
+    .user-pill { padding: 5px 10px; font-size: 12px; gap: 5px; }
+    .user-pill strong { max-width: 95px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn-top { padding: 5px 8px; font-size: 11.5px; gap: 4px; }
+    .inline-filter { width: 100%; justify-content: space-between; }
+    .inline-filter select { flex: 1; max-width: 62%; }
+    .change-item { align-items: flex-start; padding: 10px 4px; }
+  }
+
+  /* ==================== PRINT STYLES ==================== */
+  @media print {
+    body { background: #fff; }
+    .sidebar, .topbar, .no-print, .toast-container, .loader-overlay, .sidebar-backdrop { display: none !important; }
+    .main-wrapper { margin-left: 0 !important; }
+    .container { max-width: 100%; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+  }
+</style>
+
 </head>
 <body>
 
@@ -22,7 +951,7 @@
       <div class="login-logo">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       </div>
-      <h1><?= appName ?></h1>
+      <h1>SGIM Congregaci&#243;n</h1>
       <p>Sistema de Informes Mensuales por Grupo y Trazabilidad de Privilegios</p>
 
       <div id="login-error" class="alert alert-danger hidden"></div>
@@ -41,7 +970,7 @@
         </button>
       </form>
       <p style="margin-top:16px;margin-bottom:0;font-size:11.5px;text-align:center;color:#94a3b8;">
-        Versi&#243;n <?= appVersion ?> &#183; Acceso seguro por grupo y rol
+        Versi&#243;n 1.1.0 &#183; Acceso seguro por grupo y rol
       </p>
     </div>
   </section>
@@ -797,6 +1726,1306 @@
     </div>
   </div>
 
-  <?!= include('Scripts'); ?>
+  <script>
+  /**
+   * ==========================================================================
+   * SGIM CONGREGACIÓN — Controlador Frontend SPA
+   * ==========================================================================
+   */
+  const STATE = {
+    token: null,
+    sesion: null,
+    catalogos: null,
+    registroActual: null,
+    filasEditadas: [],
+    historialCache: [],
+    usuariosAdmin: [],
+    gruposAdmin: []
+  };
+
+  /* ==================== UTILIDADES UI Y RPC ==================== */
+  function mostrarLoader(texto) {
+    document.getElementById('loader-text').textContent = texto || 'Procesando...';
+    document.getElementById('loader').classList.remove('hidden');
+  }
+  function ocultarLoader() {
+    document.getElementById('loader').classList.add('hidden');
+  }
+
+  function toast(msg, tipo) {
+    const cont = document.getElementById('toast-container');
+    const div = document.createElement('div');
+    div.className = 'toast ' + (tipo === 'err' ? 'toast-err' : (tipo === 'info' ? 'toast-info' : 'toast-ok'));
+    div.textContent = msg;
+    cont.appendChild(div);
+    setTimeout(function () { div.remove(); }, 4200);
+  }
+
+  function esc(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function badgeCat(cat) {
+    if (!cat) return '<span class="badge est-SIN_INICIAR">—</span>';
+    return '<span class="badge cat-' + esc(cat) + '">' + esc(cat) + '</span>';
+  }
+
+  function badgeEstado(est) {
+    const labels = {
+      SIN_INICIAR: 'Sin iniciar',
+      BORRADOR: 'Borrador',
+      ENVIADO: 'Enviado',
+      OBSERVADO: 'Observado',
+      APROBADO: 'Aprobado',
+      ABIERTO: 'Abierto',
+      CERRADO: 'Cerrado',
+      ACTIVO: 'Activo',
+      INACTIVO: 'Inactivo'
+    };
+    return '<span class="badge est-' + esc(est) + '">' + esc(labels[est] || est) + '</span>';
+  }
+
+  function rpc(metodo, args, textoLoader) {
+    return new Promise(function (resolve, reject) {
+      if (textoLoader !== false) mostrarLoader(textoLoader || 'Cargando...');
+
+      // Modo externo (GitHub Pages / Movil): usa fetch con credentials:'omit' para evitar el bug multi-cuenta de Google
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        const apiUrl = (window.SGIM_API_URL || '').trim();
+        if (!apiUrl || apiUrl.indexOf('/exec') === -1) {
+          if (textoLoader !== false) ocultarLoader();
+          reject(new Error('Falta configurar window.SGIM_API_URL en config.js con tu URL /exec de Apps Script.'));
+          return;
+        }
+        fetch(apiUrl, {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ method: metodo, args: args || [] })
+        })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error('Error HTTP ' + resp.status + ' al conectar con Google Apps Script.');
+            return resp.text();
+          })
+          .then(function (txt) {
+            if (textoLoader !== false) ocultarLoader();
+            let res;
+            try {
+              res = JSON.parse(txt);
+            } catch (e) {
+              throw new Error('Respuesta no valida del servidor. Verifica que publicaste Nueva version de Code.gs con doPost y acceso "Cualquier usuario".');
+            }
+            if (res && res.ok) {
+              resolve(res.data);
+            } else {
+              const errMsg = (res && res.error) ? res.error : 'Error de comunicacion con el servidor.';
+              if (errMsg.indexOf('SESION_EXPIRADA') !== -1) forzarLogoutLocal();
+              reject(new Error(errMsg));
+            }
+          })
+          .catch(function (err) {
+            if (textoLoader !== false) ocultarLoader();
+            reject(new Error(err && err.message ? err.message : 'Error de red al conectar con el servidor.'));
+          });
+        return;
+      }
+
+      // Modo nativo dentro de Apps Script
+      const runner = google.script.run
+        .withSuccessHandler(function (res) {
+          if (textoLoader !== false) ocultarLoader();
+          if (res && res.ok) {
+            resolve(res.data);
+          } else {
+            const errMsg = (res && res.error) ? res.error : 'Error de comunicacion con el servidor.';
+            if (errMsg.indexOf('SESION_EXPIRADA') !== -1) forzarLogoutLocal();
+            reject(new Error(errMsg));
+          }
+        })
+        .withFailureHandler(function (err) {
+          if (textoLoader !== false) ocultarLoader();
+          reject(new Error(err && err.message ? err.message : 'Error inesperado.'));
+        });
+
+      runner[metodo].apply(runner, args || []);
+    });
+  }
+
+  function cerrarModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
+  /* ==================== AUTENTICACIÓN ==================== */
+  window.addEventListener('DOMContentLoaded', function () {
+    try {
+      const savedToken = localStorage.getItem('sgim_token');
+      if (savedToken) {
+        STATE.token = savedToken;
+        iniciarAppConToken();
+      }
+    } catch (e) {
+      // Algunos iframes restringen localStorage; continuar con login normal
+    }
+  });
+
+  async function manejarLogin(e) {
+    e.preventDefault();
+    const errBox = document.getElementById('login-error');
+    errBox.classList.add('hidden');
+    const usuario = document.getElementById('login-usuario').value.trim();
+    const pin = document.getElementById('login-pin').value.trim();
+
+    try {
+      const res = await rpc('apiLogin', [usuario, pin], 'Verificando acceso...');
+      STATE.token = res.token;
+      STATE.sesion = res.sesion;
+      try { localStorage.setItem('sgim_token', res.token); } catch (ex) {}
+      await iniciarAppConToken();
+      toast('Bienvenido, ' + res.sesion.nombre);
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.remove('hidden');
+    }
+  }
+
+  async function iniciarAppConToken() {
+    try {
+      const cat = await rpc('apiObtenerCatalogos', [STATE.token], 'Cargando sistema...');
+      STATE.catalogos = cat;
+      STATE.sesion = cat.sesion;
+
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('top-user-name').textContent = cat.sesion.nombre;
+      document.getElementById('top-role-subtitle').textContent =
+        cat.sesion.rol + (cat.sesion.idGrupo ? ' · ' + nombreGrupoPorId(cat.sesion.idGrupo) : ' · Todos los grupos');
+
+      // Visibilidad por rol
+      const esAdmin = cat.sesion.rol === 'ADMIN';
+      const esAdminOSup = esAdmin || cat.sesion.rol === 'SUPERVISOR';
+      document.querySelectorAll('.admin-only').forEach(function (el) {
+        el.classList.toggle('hidden', !esAdminOSup);
+      });
+      document.querySelectorAll('.admin-only-strict').forEach(function (el) {
+        el.classList.toggle('hidden', !esAdmin);
+      });
+
+      poblarSelectsGlobales();
+      cambiarTab('dashboard');
+    } catch (err) {
+      forzarLogoutLocal();
+      toast(err.message, 'err');
+    }
+  }
+
+  async function cerrarSesion() {
+    const tok = STATE.token;
+    forzarLogoutLocal();
+    if (tok) {
+      try { await rpc('apiLogout', [tok], false); } catch (e) {}
+    }
+  }
+
+  function forzarLogoutLocal() {
+    STATE.token = null;
+    STATE.sesion = null;
+    try { localStorage.removeItem('sgim_token'); } catch (e) {}
+    document.getElementById('app-shell').classList.add('hidden');
+    document.getElementById('view-login').classList.remove('hidden');
+    document.getElementById('login-pin').value = '';
+  }
+
+  function abrirModalPin() {
+    document.getElementById('m-pin-actual').value = '';
+    document.getElementById('m-pin-nuevo').value = '';
+    document.getElementById('modal-pin').classList.remove('hidden');
+  }
+
+  async function submitCambiarPin() {
+    const actual = document.getElementById('m-pin-actual').value;
+    const nuevo = document.getElementById('m-pin-nuevo').value;
+    try {
+      await rpc('apiCambiarMiPin', [STATE.token, actual, nuevo], 'Actualizando PIN...');
+      cerrarModal('modal-pin');
+      toast('PIN actualizado correctamente.');
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  /* ==================== CATÁLOGOS Y NAVEGACIÓN ==================== */
+  function nombreGrupoPorId(id) {
+    if (!STATE.catalogos) return id;
+    const g = STATE.catalogos.todosLosGrupos.find(function (x) { return x.idGrupo === id; });
+    return g ? g.nombre : id;
+  }
+
+  function poblarMesesPorAnio(selectMesId, anio, idPeriodoPreferido) {
+    const cat = STATE.catalogos;
+    const sel = document.getElementById(selectMesId);
+    if (!cat || !sel) return;
+    const anioNum = Number(anio);
+    const meses = cat.periodos
+      .filter(function (p) { return p.anioServicio === anioNum; })
+      .sort(function (a, b) { return a.ordenMes - b.ordenMes; });
+
+    sel.innerHTML = meses.map(function (p) {
+      const marca = p.estado === 'ABIERTO' ? ' 🟢' : ' 🔒';
+      return '<option value="' + esc(p.idPeriodo) + '">' + esc(p.mes) + marca + '</option>';
+    }).join('');
+
+    if (idPeriodoPreferido && meses.some(function (m) { return m.idPeriodo === idPeriodoPreferido; })) {
+      sel.value = idPeriodoPreferido;
+    } else {
+      const abierto = meses.find(function (m) { return m.estado === 'ABIERTO'; }) || meses[0];
+      if (abierto) sel.value = abierto.idPeriodo;
+    }
+  }
+
+  function onCambioAnioDash() {
+    const anio = document.getElementById('dash-anio').value;
+    poblarMesesPorAnio('dash-periodo', anio, null);
+    cargarDashboard();
+  }
+
+  function onCambioAnioReg() {
+    const anio = document.getElementById('reg-anio').value;
+    poblarMesesPorAnio('reg-periodo', anio, null);
+    cargarRegistro();
+  }
+
+  function poblarSelectsGlobales() {
+    const cat = STATE.catalogos;
+    const periodoAbierto = cat.periodos.find(function (p) { return p.estado === 'ABIERTO'; }) || cat.periodos[0];
+    const anioDefecto = periodoAbierto ? periodoAbierto.anioServicio : cat.aniosDisponibles[0];
+
+    const optsAniosCorto = cat.aniosDisponibles.map(function (a) {
+      return '<option value="' + a + '">Año ' + a + '</option>';
+    }).join('');
+
+    ['dash-anio', 'reg-anio', 'admin-filtro-anio'].forEach(function (id) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = optsAniosCorto;
+      if (prev && cat.aniosDisponibles.indexOf(Number(prev)) !== -1) {
+        sel.value = prev;
+      } else if (anioDefecto) {
+        sel.value = String(anioDefecto);
+      }
+    });
+
+    poblarMesesPorAnio('dash-periodo', document.getElementById('dash-anio').value, periodoAbierto ? periodoAbierto.idPeriodo : null);
+    poblarMesesPorAnio('reg-periodo', document.getElementById('reg-anio').value, periodoAbierto ? periodoAbierto.idPeriodo : null);
+
+    const optsGrupos = cat.grupos.map(function (g) {
+      return '<option value="' + esc(g.idGrupo) + '">' + esc(g.nombre) + '</option>';
+    }).join('');
+    document.getElementById('reg-grupo').innerHTML = optsGrupos;
+
+    const optsGruposConTodos = (cat.grupos.length > 1 ? '<option value="">Todos los grupos</option>' : '') + optsGrupos;
+    ['ficha-filtro-grupo', 'hist-grupo', 'int-filtro-grupo'].forEach(function (id) {
+      const sel = document.getElementById(id);
+      if (sel) sel.innerHTML = optsGruposConTodos;
+    });
+
+    const optsTodosGrupos = cat.todosLosGrupos.map(function (g) {
+      return '<option value="' + esc(g.idGrupo) + '">' + esc(g.nombre) + '</option>';
+    }).join('');
+    document.getElementById('m-int-grupo').innerHTML = optsTodosGrupos;
+    document.getElementById('m-usr-grupo').innerHTML = optsTodosGrupos;
+
+    const optsAnios = cat.aniosDisponibles.map(function (a) {
+      return '<option value="' + a + '">Año de Servicio ' + a + '</option>';
+    }).join('');
+    document.getElementById('ficha-anio').innerHTML = optsAnios + '<option value="TODOS">Todos los años (Histórico)</option>';
+    document.getElementById('hist-anio').innerHTML = '<option value="">Todos los años</option>' + optsAnios;
+
+    poblarSelectPersonasFicha();
+  }
+
+  function toggleSidebarMobile(open) {
+    const sb = document.getElementById('app-sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
+    if (!sb || !bd) return;
+    sb.classList.toggle('open', !!open);
+    bd.classList.toggle('hidden', !open);
+  }
+
+  function cambiarTab(tabName) {
+    toggleSidebarMobile(false);
+    document.querySelectorAll('.nav-tab').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function (p) {
+      p.classList.toggle('hidden', p.id !== 'tab-' + tabName);
+    });
+
+    if (tabName === 'dashboard') cargarDashboard();
+    else if (tabName === 'registro') cargarRegistro();
+    else if (tabName === 'historial') cargarHistorial();
+    else if (tabName === 'integrantes') renderTablaIntegrantes();
+    else if (tabName === 'admin') cargarAdminData();
+  }
+
+  /* ==================== TAB 1: DASHBOARD ==================== */
+  const KPI_ICONS = {
+    grupos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>'
+  };
+
+  function kpiPastelCard(colorClass, iconKey, label, val, sub) {
+    return '<div class="kpi-pastel ' + colorClass + '">' +
+      '<div class="kpi-icon-box">' + (KPI_ICONS[iconKey] || '') + '</div>' +
+      '<div class="kpi-body">' +
+        '<div class="kpi-label">' + esc(label) + '</div>' +
+        '<div class="kpi-value">' + esc(val) + '</div>' +
+        (sub ? '<div class="kpi-sub">' + esc(sub) + '</div>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  function kpiCard(label, val, sub, colorClass, iconKey) {
+    return kpiPastelCard(colorClass || 'kpi-blue', iconKey || 'chart', label, val, sub);
+  }
+
+  async function cargarDashboard() {
+    const idPeriodo = document.getElementById('dash-periodo').value;
+    try {
+      const data = await rpc('apiObtenerDashboard', [STATE.token, idPeriodo, null], 'Cargando tablero...');
+      const t = data.totales;
+
+      document.getElementById('dash-kpis').innerHTML =
+        kpiPastelCard('kpi-blue', 'grupos', 'Grupos registrados', t.gruposActivos, t.aprobados + ' aprobados · ' + t.activos + ' activos') +
+        kpiPastelCard('kpi-green', 'doc', 'Informes recibidos', t.informes, 'de ' + t.activos + ' integrantes') +
+        kpiPastelCard('kpi-amber', 'clock', 'Pendientes', t.pendientes, t.observados > 0 ? (t.observados + ' observado(s)') : 'grupos por enviar') +
+        kpiPastelCard('kpi-purple', 'chart', 'Total de horas', t.horas, 'C. Bíblicos: ' + t.cursos + ' · PR: ' + t.pr + ' · PA: ' + t.pa);
+
+      const esAdminOSup = STATE.sesion.rol === 'ADMIN' || STATE.sesion.rol === 'SUPERVISOR';
+      const iconEye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+      document.getElementById('dash-grupos-tbody').innerHTML = data.resumenGrupos.map(function (g, i) {
+        const pct = g.totalIntegrantes > 0 ? Math.min(100, Math.round((g.informes / g.totalIntegrantes) * 100)) : 0;
+        let btns = '<button class="btn btn-soft-blue btn-sm" onclick="irARegistroGrupo(\'' + esc(g.idGrupo) + '\',\'' + esc(idPeriodo) + '\')">' + iconEye + ' Ver</button>';
+        if (esAdminOSup && g.estadoInforme === 'ENVIADO') {
+          btns += ' <button class="btn btn-success btn-sm" onclick="aprobarRapido(\'' + esc(g.idGrupo) + '\',\'' + esc(idPeriodo) + '\')" title="Aprobar">✔</button>';
+        }
+        return '<tr data-grupo="' + esc(g.nombreGrupo.toLowerCase()) + '">' +
+          '<td><strong>' + (i + 1) + '</strong></td>' +
+          '<td><strong>' + esc(g.nombreGrupo) + '</strong>' + (g.observacionRevision ? '<div class="prev-hint diff">' + esc(g.observacionRevision) + '</div>' : '') + '</td>' +
+          '<td class="text-center">' + badgeEstado(g.estadoInforme) + '</td>' +
+          '<td class="text-center"><strong>' + g.informes + '</strong> / ' + g.totalIntegrantes + '</td>' +
+          '<td class="text-center">' + g.pr + '</td>' +
+          '<td class="text-center">' + g.pa + '</td>' +
+          '<td class="text-center">' + g.pub + '</td>' +
+          '<td class="text-center">' + g.pnb + '</td>' +
+          '<td class="text-center"><strong>' + g.horas + '</strong></td>' +
+          '<td class="text-center">' + g.cursos + '</td>' +
+          '<td><div class="prog-cell"><div class="prog-track"><div class="prog-fill" style="width:' + pct + '%;"></div></div><span class="prog-pct">' + pct + ' %</span></div></td>' +
+          '<td class="text-right" style="white-space:nowrap;">' + btns + '</td>' +
+        '</tr>';
+      }).join('');
+
+      filtrarGruposDashboard();
+      renderGraficoTendencia(data.tendenciaMensual || []);
+
+      const listCambios = document.getElementById('dash-cambios-list');
+      const iconUser = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
+      if (!data.ultimosCambios || data.ultimosCambios.length === 0) {
+        listCambios.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:10px 4px;">Aún no hay cambios de privilegio registrados este año.</p>';
+      } else {
+        listCambios.innerHTML = data.ultimosCambios.slice(0, 6).map(function (c) {
+          return '<div class="change-item">' +
+            '<div class="change-left">' +
+              '<div class="avatar-circle">' + iconUser + '</div>' +
+              '<div style="min-width:0;">' +
+                '<button class="link-btn" onclick="verFichaDe(\'' + esc(c.idPersona) + '\')">' + esc(c.nombre) + '</button>' +
+                '<div class="change-meta">' + esc(c.mes) + ' · ' + esc(c.tipoCambio) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="change-right">' +
+              '<div>' + badgeCat(c.categoriaNueva) + '</div>' +
+              '<div class="change-date">' + esc((c.fechaRegistro || '').slice(0, 16)) + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function filtrarGruposDashboard() {
+    const inp = document.getElementById('dash-buscar-grupo');
+    const q = inp ? inp.value.trim().toLowerCase() : '';
+    document.querySelectorAll('#dash-grupos-tbody tr').forEach(function (tr) {
+      const nom = tr.getAttribute('data-grupo') || '';
+      tr.classList.toggle('hidden', !!q && nom.indexOf(q) === -1);
+    });
+  }
+
+  function renderGraficoTendencia(tendencia) {
+    const box = document.getElementById('dash-trend-chart');
+    if (!box) return;
+    const W = 560, H = 225, padL = 42, padR = 18, padT = 16, padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    let maxVal = 0;
+    tendencia.forEach(function (m) {
+      maxVal = Math.max(maxVal, Number(m.informes) || 0, Number(m.horas) || 0, Number(m.cursos) || 0);
+    });
+    const yMax = maxVal <= 25 ? 25 : (Math.ceil(maxVal / 50) * 50);
+    const steps = 5;
+
+    let svg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">';
+
+    // Líneas guía horizontales + etiquetas eje Y
+    for (let s = 0; s <= steps; s++) {
+      const val = Math.round((yMax / steps) * s);
+      const y = padT + plotH - (plotH * s / steps);
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#e2e8f0" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10.5" fill="#64748b">' + val + '</text>';
+    }
+
+    const n = tendencia.length || 12;
+    function xPos(i) { return padL + (n > 1 ? (plotW * i / (n - 1)) : 0); }
+    function yPos(v) { return padT + plotH - (plotH * (Math.max(0, Number(v) || 0) / yMax)); }
+
+    // Etiquetas eje X (meses)
+    tendencia.forEach(function (m, i) {
+      svg += '<text x="' + xPos(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">' + esc(m.mesCorto) + '</text>';
+    });
+
+    const series = [
+      { key: 'horas', color: '#16a34a', label: 'Horas' },
+      { key: 'cursos', color: '#7c3aed', label: 'Cursos Bíblicos' },
+      { key: 'informes', color: '#1d63c4', label: 'Informes' }
+    ];
+
+    series.forEach(function (ser) {
+      const pts = tendencia.map(function (m, i) { return xPos(i) + ',' + yPos(m[ser.key]); }).join(' ');
+      svg += '<polyline fill="none" stroke="' + ser.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '"/>';
+      tendencia.forEach(function (m, i) {
+        const cx = xPos(i), cy = yPos(m[ser.key]);
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3.6" fill="' + ser.color + '" stroke="#ffffff" stroke-width="1.4"><title>' +
+          esc(m.mesNombre) + ' · ' + ser.label + ': ' + (m[ser.key] || 0) + '</title></circle>';
+      });
+    });
+
+    svg += '</svg>';
+    box.innerHTML = svg;
+  }
+
+  function irARegistroGrupo(idGrupo, idPeriodo) {
+    const anioDash = document.getElementById('dash-anio').value;
+    document.getElementById('reg-grupo').value = idGrupo;
+    document.getElementById('reg-anio').value = anioDash;
+    poblarMesesPorAnio('reg-periodo', anioDash, idPeriodo);
+    cambiarTab('registro');
+  }
+
+  async function aprobarRapido(idGrupo, idPeriodo) {
+    if (!confirm('¿Confirmas aprobar este informe?')) return;
+    try {
+      await rpc('apiCambiarEstadoInforme', [STATE.token, idGrupo, idPeriodo, 'APROBADO', 'Aprobado desde Dashboard'], 'Aprobando...');
+      toast('Informe aprobado.');
+      cargarDashboard();
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  async function ejecutarSincronizarSheets() {
+    const anioSel = Number(document.getElementById('dash-anio').value) || (STATE.catalogos ? STATE.catalogos.aniosDisponibles[0] : 2027);
+    try {
+      const res = await rpc('apiSincronizarSheets', [STATE.token, anioSel], 'Actualizando hojas resumen (' + anioSel + ') en Google Sheets...');
+      toast('Hojas resumen del año ' + res.anioServicio + ' sincronizadas (' + res.totalPersonas + ' integrantes).');
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  /* ==================== TAB 2: REGISTRO MENSUAL ==================== */
+  async function cargarRegistro() {
+    const idGrupo = document.getElementById('reg-grupo').value;
+    const idPeriodo = document.getElementById('reg-periodo').value;
+    if (!idGrupo || !idPeriodo) return;
+
+    try {
+      const data = await rpc('apiObtenerDatosRegistro', [STATE.token, idGrupo, idPeriodo], 'Cargando integrantes del grupo...');
+      STATE.registroActual = data;
+      STATE.filasEditadas = data.filas.map(function (f) { return Object.assign({}, f); });
+
+      document.getElementById('reg-estado-badge').innerHTML = badgeEstado(data.cabecera.estado);
+      document.getElementById('reg-obs-general').value = data.cabecera.observacionGeneral || '';
+      document.getElementById('reg-obs-general').disabled = !data.puedeEditar;
+
+      // Alerta contextual
+      const alerta = document.getElementById('reg-alerta');
+      alerta.className = 'alert hidden';
+      if (data.cabecera.estado === 'OBSERVADO') {
+        alerta.className = 'alert alert-warn';
+        alerta.innerHTML = '⚠️ <div><strong>Informe Observado:</strong> ' + esc(data.cabecera.observacionRevision || 'Revisa los datos y vuelve a enviarlo.') + '</div>';
+      } else if (data.cabecera.estado === 'APROBADO') {
+        alerta.className = 'alert alert-success';
+        alerta.innerHTML = '✅ <div>Este informe ya fue <strong>APROBADO</strong>.' + (STATE.sesion.rol === 'ADMIN' ? ' (Como administrador aún puedes ajustarlo o reabrirlo).' : '') + '</div>';
+      } else if (data.periodo.estado === 'CERRADO') {
+        alerta.className = 'alert alert-info';
+        alerta.innerHTML = '🔒 <div>Este periodo está <strong>CERRADO</strong>.' + (STATE.sesion.rol === 'ADMIN' ? ' (Como administrador puedes editarlo).' : '') + '</div>';
+      } else if (data.cabecera.estado === 'SIN_INICIAR') {
+        alerta.className = 'alert alert-info';
+        alerta.innerHTML = '✨ <div><strong>Arrastre inteligente aplicado:</strong> las categorías se precargaron según el mes anterior (quienes fueron PA puntual volvieron a su categoría base). Revisa cambios, ingresa informes y guarda.</div>';
+      }
+
+      // Botones de acción según rol y estado
+      const esAdminOSup = STATE.sesion.rol === 'ADMIN' || STATE.sesion.rol === 'SUPERVISOR';
+      document.getElementById('btn-guardar-borrador').disabled = !data.puedeEditar;
+      document.getElementById('btn-enviar-informe').disabled = !data.puedeEditar;
+      document.getElementById('btn-marcar-si').disabled = !data.puedeEditar;
+
+      document.getElementById('btn-aprobar-informe').classList.toggle('hidden', !(esAdminOSup && (data.cabecera.estado === 'ENVIADO' || data.cabecera.estado === 'BORRADOR')));
+      document.getElementById('btn-observar-informe').classList.toggle('hidden', !(esAdminOSup && data.cabecera.estado === 'ENVIADO'));
+      document.getElementById('btn-reabrir-informe').classList.toggle('hidden', !(esAdminOSup && (data.cabecera.estado === 'APROBADO' || data.cabecera.estado === 'ENVIADO')));
+
+      document.getElementById('reg-meta-info').textContent = data.cabecera.fechaModificacion
+        ? 'Última modificación: ' + data.cabecera.fechaModificacion + ' por ' + data.cabecera.usuarioModificacion
+        : 'Informe aún no guardado en la base de datos.';
+
+      renderTablaRegistro();
+      actualizarResumenRegistroEnVivo();
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function renderTablaRegistro() {
+    const data = STATE.registroActual;
+    if (!data) return;
+    const editable = data.puedeEditar;
+    const disAttr = editable ? '' : ' disabled';
+
+    const tbody = document.getElementById('reg-tbody');
+    tbody.innerHTML = STATE.filasEditadas.map(function (f, idx) {
+      const esPrecursor = (f.categoriaMes === 'PR' || f.categoriaMes === 'PA');
+      const esPublicador = (f.categoriaMes === 'PUB' || f.categoriaMes === 'PNB');
+      const esInactivo = (f.categoriaMes === 'INACTIVO' || f.categoriaMes === 'TRASLADADO');
+      const cambioRespectoAnterior = f.categoriaAnterior && f.categoriaAnterior !== f.categoriaMes;
+
+      let hint = '';
+      if (f.categoriaAnterior) {
+        hint = '<span class="prev-hint ' + (cambioRespectoAnterior ? 'diff' : '') + '">' +
+          (cambioRespectoAnterior ? '⚡ Cambio: ' + esc(f.categoriaAnterior) + ' → ' + esc(f.categoriaMes) : 'Mes ant. (' + esc(f.mesAnterior) + '): ' + esc(f.categoriaAnterior)) +
+        '</span>';
+      } else if (f.paContinuo === 'SÍ' && f.categoriaMes === 'PA') {
+        hint = '<span class="prev-hint">PA Continuo</span>';
+      }
+
+      const optsCat = ['PR', 'PA', 'PUB', 'PNB', 'INACTIVO', 'TRASLADADO'].map(function (c) {
+        return '<option value="' + c + '"' + (f.categoriaMes === c ? ' selected' : '') + '>' + c + '</option>';
+      }).join('');
+
+      // Participó SOLO aparece para PUB y PNB (PR y PA se registran con Horas)
+      const celdaParticipo = esPublicador
+        ? '<select onchange="onCambioParticipo(' + idx + ', this.value)"' + (!editable ? ' disabled' : '') + '>' +
+            '<option value=""' + (f.participo === '' ? ' selected' : '') + '>—</option>' +
+            '<option value="SÍ"' + (f.participo === 'SÍ' ? ' selected' : '') + '>SÍ</option>' +
+            '<option value="NO"' + (f.participo === 'NO' ? ' selected' : '') + '>NO</option>' +
+          '</select>'
+        : '<span style="color:#94a3b8;" title="' + (esPrecursor ? 'No aplica para PR/PA (se registra mediante Horas)' : 'No aplica') + '">—</span>';
+
+      // Horas SOLO aparece para PR y PA
+      const celdaHoras = esPrecursor
+        ? '<input type="number" min="0" step="0.5" class="num-input" value="' + esc(f.horas) + '" placeholder="0"' +
+            ' oninput="onCambioHoras(' + idx + ', this.value)"' + (!editable ? ' disabled' : '') + '>'
+        : '<span style="color:#94a3b8;">—</span>';
+
+      // Cursos Bíblicos aparece para activos (PR, PA, PUB, PNB)
+      const celdaCursos = esInactivo
+        ? '<span style="color:#94a3b8;">—</span>'
+        : '<input type="number" min="0" step="1" class="num-input" value="' + esc(f.cursosBiblicos) + '" placeholder="0"' +
+            ' oninput="onCambioCursos(' + idx + ', this.value)"' + ((esPublicador && f.participo === 'NO') || !editable ? ' disabled' : '') + '>';
+
+      return '<tr data-idx="' + idx + '" data-nombre="' + esc(f.nombre.toLowerCase()) + '" data-cat="' + esc(f.categoriaMes) + '" class="' + (cambioRespectoAnterior ? 'row-changed' : '') + '">' +
+        '<td>' + (idx + 1) + '</td>' +
+        '<td>' +
+          '<button class="link-btn" onclick="verFichaDe(\'' + esc(f.idPersona) + '\')">' + esc(f.nombre) + '</button>' +
+          hint +
+        '</td>' +
+        '<td><select onchange="onCambioCategoria(' + idx + ', this.value)"' + disAttr + '>' + optsCat + '</select></td>' +
+        '<td class="text-center">' + celdaParticipo + '</td>' +
+        '<td class="text-center">' + celdaHoras + '</td>' +
+        '<td class="text-center">' + celdaCursos + '</td>' +
+        '<td><input type="text" class="obs-input" value="' + esc(f.observacion) + '" placeholder="Nota..." oninput="STATE.filasEditadas[' + idx + '].observacion=this.value"' + disAttr + '></td>' +
+      '</tr>';
+    }).join('');
+
+    filtrarTablaRegistro();
+  }
+
+  function onCambioCategoria(idx, nuevaCat) {
+    const f = STATE.filasEditadas[idx];
+    f.categoriaMes = nuevaCat;
+    if (nuevaCat === 'INACTIVO' || nuevaCat === 'TRASLADADO') {
+      f.participo = 'NO';
+      f.horas = '';
+      f.cursosBiblicos = '';
+    } else if (nuevaCat === 'PR' || nuevaCat === 'PA') {
+      f.participo = (f.horas !== '' && Number(f.horas) > 0) ? 'SÍ' : '';
+    } else {
+      f.horas = '';
+    }
+    renderTablaRegistro();
+    actualizarResumenRegistroEnVivo();
+  }
+
+  function onCambioParticipo(idx, val) {
+    const f = STATE.filasEditadas[idx];
+    f.participo = val;
+    if (val === 'NO') {
+      f.horas = '';
+      f.cursosBiblicos = '';
+    }
+    renderTablaRegistro();
+    actualizarResumenRegistroEnVivo();
+  }
+
+  function onCambioHoras(idx, val) {
+    const f = STATE.filasEditadas[idx];
+    f.horas = val === '' ? '' : Number(val);
+    f.participo = (f.horas !== '' && Number(f.horas) > 0) ? 'SÍ' : '';
+    actualizarResumenRegistroEnVivo();
+  }
+
+  function onCambioCursos(idx, val) {
+    const f = STATE.filasEditadas[idx];
+    f.cursosBiblicos = val === '' ? '' : Number(val);
+    const esPublicador = (f.categoriaMes === 'PUB' || f.categoriaMes === 'PNB');
+    if (esPublicador && f.cursosBiblicos > 0 && f.participo !== 'SÍ') {
+      f.participo = 'SÍ';
+      const row = document.querySelector('#reg-tbody tr[data-idx="' + idx + '"]');
+      if (row) {
+        const selPart = row.querySelectorAll('select')[1];
+        if (selPart) selPart.value = 'SÍ';
+      }
+    }
+    actualizarResumenRegistroEnVivo();
+  }
+
+  function marcarTodosParticiparon() {
+    let marcados = 0;
+    STATE.filasEditadas.forEach(function (f) {
+      if ((f.categoriaMes === 'PUB' || f.categoriaMes === 'PNB') && !f.participo) {
+        f.participo = 'SÍ';
+        marcados++;
+      }
+    });
+    renderTablaRegistro();
+    actualizarResumenRegistroEnVivo();
+    if (marcados > 0) {
+      toast('Se marcaron ' + marcados + ' publicador(es) PUB/PNB como SÍ.', 'info');
+    } else {
+      toast('Todos los PUB/PNB ya estaban marcados (a PR/PA se les registra Horas).', 'info');
+    }
+  }
+
+  function filtrarTablaRegistro() {
+    const q = (document.getElementById('reg-buscar').value || '').trim().toLowerCase();
+    const catF = document.getElementById('reg-filtro-cat').value;
+    document.querySelectorAll('#reg-tbody tr').forEach(function (tr) {
+      const nom = tr.getAttribute('data-nombre') || '';
+      const cat = tr.getAttribute('data-cat') || '';
+      const ok = (!q || nom.indexOf(q) !== -1) && (!catF || cat === catF);
+      tr.classList.toggle('hidden', !ok);
+    });
+  }
+
+  function actualizarResumenRegistroEnVivo() {
+    let pr = 0, pa = 0, pub = 0, pnb = 0, bajas = 0, inf = 0, hrs = 0, cur = 0;
+    STATE.filasEditadas.forEach(function (f) {
+      if (f.categoriaMes === 'PR') pr++;
+      else if (f.categoriaMes === 'PA') pa++;
+      else if (f.categoriaMes === 'PUB') pub++;
+      else if (f.categoriaMes === 'PNB') pnb++;
+      else bajas++;
+
+      if (f.categoriaMes === 'PR' || f.categoriaMes === 'PA') {
+        if (f.horas !== '' && Number(f.horas) > 0) inf++;
+      } else if (f.categoriaMes === 'PUB' || f.categoriaMes === 'PNB') {
+        if (f.participo === 'SÍ') inf++;
+      }
+      if (f.horas !== '' && !isNaN(Number(f.horas))) hrs += Number(f.horas);
+      if (f.cursosBiblicos !== '' && !isNaN(Number(f.cursosBiblicos))) cur += Number(f.cursosBiblicos);
+    });
+    const activos = pr + pa + pub + pnb;
+
+    document.getElementById('reg-summary-strip').innerHTML =
+      '<div class="sum-chip">Activos: <strong>' + activos + '</strong></div>' +
+      '<div class="sum-chip">Informes (SÍ): <strong style="color:var(--success)">' + inf + '</strong></div>' +
+      '<div class="sum-chip">Horas: <strong style="color:var(--primary)">' + hrs + '</strong></div>' +
+      '<div class="sum-chip">C. Bíblicos: <strong>' + cur + '</strong></div>' +
+      '<div class="sum-chip">' + badgeCat('PR') + ' <strong>' + pr + '</strong></div>' +
+      '<div class="sum-chip">' + badgeCat('PA') + ' <strong>' + pa + '</strong></div>' +
+      '<div class="sum-chip">' + badgeCat('PUB') + ' <strong>' + pub + '</strong></div>' +
+      '<div class="sum-chip">' + badgeCat('PNB') + ' <strong>' + pnb + '</strong></div>' +
+      (bajas ? '<div class="sum-chip">Inact/Tras: <strong>' + bajas + '</strong></div>' : '');
+  }
+
+  async function guardarInforme(accion) {
+    if (!STATE.registroActual) return;
+    if (accion === 'ENVIAR') {
+      const pubSinMarcar = STATE.filasEditadas.filter(function (f) {
+        return (f.categoriaMes === 'PUB' || f.categoriaMes === 'PNB') && !f.participo;
+      }).length;
+      const precSinHoras = STATE.filasEditadas.filter(function (f) {
+        return (f.categoriaMes === 'PR' || f.categoriaMes === 'PA') && (f.horas === '' || Number(f.horas) <= 0);
+      }).length;
+      if (pubSinMarcar > 0 || precSinHoras > 0) {
+        const avisos = [];
+        if (pubSinMarcar > 0) avisos.push(pubSinMarcar + ' publicador(es) PUB/PNB sin marcar SÍ/NO en Participó');
+        if (precSinHoras > 0) avisos.push(precSinHoras + ' precursor(es) PR/PA sin horas ingresadas');
+        const seguir = confirm('Atención: hay ' + avisos.join(' y ') + '.\n\n¿Deseas enviar el informe de todas formas?');
+        if (!seguir) return;
+      }
+    }
+
+    const payload = {
+      idGrupo: STATE.registroActual.idGrupo,
+      idPeriodo: STATE.registroActual.periodo.idPeriodo,
+      accion: accion,
+      observacionGeneral: document.getElementById('reg-obs-general').value.trim(),
+      filas: STATE.filasEditadas
+    };
+
+    try {
+      const res = await rpc('apiGuardarInforme', [STATE.token, payload], accion === 'ENVIAR' ? 'Enviando informe...' : 'Guardando borrador...');
+      toast(
+        (accion === 'ENVIAR' ? 'Informe ENVIADO correctamente.' : 'Borrador guardado.') +
+        (res.cambiosDetectados > 0 ? ' Se registraron ' + res.cambiosDetectados + ' cambio(s) de privilegio.' : '')
+      );
+      await cargarRegistro();
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  async function revisarInforme(nuevoEstado, obs) {
+    const r = STATE.registroActual;
+    if (!r) return;
+    try {
+      await rpc('apiCambiarEstadoInforme', [STATE.token, r.idGrupo, r.periodo.idPeriodo, nuevoEstado, obs || ''], 'Actualizando estado...');
+      toast('Informe marcado como ' + nuevoEstado + '.');
+      await cargarRegistro();
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function pedirObservacionInforme() {
+    const obs = prompt('Indica la observación para que el responsable del grupo corrija el informe:');
+    if (obs === null) return;
+    if (!obs.trim()) {
+      toast('Debes escribir una observación.', 'err');
+      return;
+    }
+    revisarInforme('OBSERVADO', obs.trim());
+  }
+
+  /* ==================== TAB 3: FICHA INDIVIDUAL DE TRAZABILIDAD ==================== */
+  function poblarSelectPersonasFicha() {
+    if (!STATE.catalogos) return;
+    const grupoF = document.getElementById('ficha-filtro-grupo').value;
+    const q = (document.getElementById('ficha-buscar-persona').value || '').trim().toLowerCase();
+    const sel = document.getElementById('ficha-persona');
+    const valorPrevio = sel.value;
+
+    const filtrados = STATE.catalogos.integrantes.filter(function (i) {
+      if (grupoF && i.idGrupoActual !== grupoF) return false;
+      if (q && i.nombre.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    sel.innerHTML = '<option value="">— Selecciona un integrante (' + filtrados.length + ') —</option>' +
+      filtrados.map(function (i) {
+        return '<option value="' + esc(i.idPersona) + '">' + esc(i.nombre) + ' (' + esc(nombreGrupoPorId(i.idGrupoActual)) + ' · ' + esc(i.categoriaBase) + ')</option>';
+      }).join('');
+
+    if (valorPrevio && filtrados.some(function (i) { return i.idPersona === valorPrevio; })) {
+      sel.value = valorPrevio;
+    }
+  }
+
+  function verFichaDe(idPersona) {
+    document.getElementById('ficha-filtro-grupo').value = '';
+    document.getElementById('ficha-buscar-persona').value = '';
+    poblarSelectPersonasFicha();
+    document.getElementById('ficha-persona').value = idPersona;
+    cambiarTab('ficha');
+    cargarFichaPersona();
+  }
+
+  async function cargarFichaPersona() {
+    const idPersona = document.getElementById('ficha-persona').value;
+    const anio = document.getElementById('ficha-anio').value;
+    if (!idPersona) {
+      document.getElementById('ficha-resultado').classList.add('hidden');
+      return;
+    }
+
+    try {
+      const data = await rpc('apiObtenerFichaPersona', [STATE.token, idPersona, anio], 'Generando ficha de trazabilidad...');
+      const p = data.persona;
+      const r = data.resumen;
+
+      document.getElementById('ficha-resultado').classList.remove('hidden');
+      document.getElementById('ficha-nombre').textContent = p.nombre;
+      document.getElementById('ficha-subtitulo').textContent =
+        'ID: ' + p.idPersona + ' · Grupo actual: ' + p.nombreGrupoActual + ' · ' +
+        (data.anioServicio === 'TODOS' ? 'Histórico Completo (Todos los años)' : ('Año de servicio ' + data.anioServicio));
+      document.getElementById('ficha-badges').innerHTML =
+        badgeCat(p.categoriaBase) + ' ' +
+        (p.paContinuo === 'SÍ' ? '<span class="badge cat-PA">PA Continuo</span> ' : '') +
+        badgeEstado(p.estado);
+
+      // KPIs
+      const subHoras = 'PR: ' + r.horasPR + ' h · PA: ' + r.horasPA + ' h' +
+        (r.metaHorasPR > 0 ? ' (Meta PR: ' + r.metaHorasPR + ' h)' : '');
+      document.getElementById('ficha-kpis').innerHTML =
+        kpiPastelCard('kpi-purple', 'chart', 'Horas Totales', r.totalHoras + ' h', subHoras) +
+        kpiPastelCard('kpi-blue', 'clock', 'Promedio Horas', r.promedioHoras + ' h', 'por mes con horas') +
+        kpiPastelCard('kpi-amber', 'doc', 'Cursos Bíblicos', r.totalCursos, 'Prom: ' + r.promedioCursos + ' / mes') +
+        kpiPastelCard('kpi-green', 'grupos', 'Meses Informados', r.mesesInformados + ' / ' + r.mesesRegistrados, r.mesesNoInformados + ' sin informar');
+
+      // Línea de tiempo
+      const tl = document.getElementById('ficha-timeline');
+      if (!data.tramos || data.tramos.length === 0) {
+        tl.innerHTML = '<span style="color:var(--muted);">Sin informes registrados aún' +
+          (data.anioServicio === 'TODOS' ? ' en el historial.' : (' para el año de servicio ' + data.anioServicio + '.')) + '</span>';
+      } else {
+        tl.innerHTML = data.tramos.map(function (t, i) {
+          const rango = t.mesInicio === t.mesFin ? t.mesInicio : (t.mesInicio + ' – ' + t.mesFin);
+          return (i > 0 ? '<span style="color:#94a3b8;font-weight:700;">→</span>' : '') +
+            '<div class="timeline-step">' + badgeCat(t.categoria) + ' <span>' + esc(rango) + ' (' + t.cantidad + 'm)</span></div>';
+        }).join('');
+      }
+
+      // Desglose por privilegio
+      const catsOrden = [
+        { k: 'PR', nombre: 'Precursor Regular' },
+        { k: 'PA', nombre: 'Precursor Auxiliar' },
+        { k: 'PUB', nombre: 'Publicador' },
+        { k: 'PNB', nombre: 'Pub. No Bautizado' },
+        { k: 'INACTIVO', nombre: 'Inactivo' },
+        { k: 'TRASLADADO', nombre: 'Trasladado' }
+      ];
+      const privHtml = catsOrden.map(function (c) {
+        const info = r.porCategoria[c.k];
+        if (!info || info.count === 0) return '';
+        return '<div class="priv-card">' +
+          '<div class="priv-card-head">' +
+            '<div>' + badgeCat(c.k) + ' <strong style="margin-left:4px;">' + esc(c.nombre) + '</strong></div>' +
+            '<strong>' + info.count + (info.count === 1 ? ' mes' : ' meses') + '</strong>' +
+          '</div>' +
+          '<div class="priv-months"><strong>Meses:</strong> ' + esc(info.meses.join(', ')) + '</div>' +
+          (info.horas > 0 ? '<div class="priv-months" style="margin-top:4px;"><strong>Horas acumuladas:</strong> ' + info.horas + ' h</div>' : '') +
+        '</div>';
+      }).filter(Boolean).join('');
+      document.getElementById('ficha-priv-grid').innerHTML = privHtml || '<p style="color:var(--muted);">Sin datos registrados.</p>';
+
+      // Tabla mes a mes
+      document.getElementById('ficha-meses-tbody').innerHTML = data.mesesDetalle.map(function (m) {
+        if (!m.registrado) {
+          return '<tr style="color:#94a3b8;">' +
+            '<td>' + esc(m.mesNombre) + '</td><td colspan="6" style="font-style:italic;">Sin registro</td></tr>';
+        }
+        const esPrecFicha = (m.categoria === 'PR' || m.categoria === 'PA');
+        return '<tr>' +
+          '<td><strong>' + esc(m.mesNombre) + '</strong></td>' +
+          '<td>' + esc(m.nombreGrupo) + '</td>' +
+          '<td class="text-center">' + badgeCat(m.categoria) + '</td>' +
+          '<td class="text-center">' + (esPrecFicha ? '<span style="color:#94a3b8;">—</span>' : '<strong>' + esc(m.participo || '—') + '</strong>') + '</td>' +
+          '<td class="text-center">' + (m.horas !== '' ? '<strong>' + m.horas + '</strong>' : '—') + '</td>' +
+          '<td class="text-center">' + (m.cursosBiblicos !== '' ? m.cursosBiblicos : '—') + '</td>' +
+          '<td>' + esc(m.observacion) + '</td>' +
+        '</tr>';
+      }).join('');
+
+      // Cambios detectados en el año
+      const boxCambios = document.getElementById('ficha-cambios-box');
+      if (!data.cambiosEnAnio || data.cambiosEnAnio.length === 0) {
+        boxCambios.innerHTML = '<div class="alert alert-info" style="margin-bottom:0;">No hubo cambios de privilegio ni de grupo registrados durante los meses cargados de este año.</div>';
+      } else {
+        boxCambios.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Mes</th><th>Tipo de Evento</th><th class="text-center">Anterior</th><th class="text-center">Nuevo</th><th>Grupo</th></tr></thead><tbody>' +
+          data.cambiosEnAnio.map(function (c) {
+            return '<tr><td><strong>' + esc(c.mes) + '</strong></td><td>' + esc(c.tipo) + '</td>' +
+              '<td class="text-center">' + badgeCat(c.de) + '</td>' +
+              '<td class="text-center">' + badgeCat(c.a) + '</td>' +
+              '<td>' + esc(c.grupo) + '</td></tr>';
+          }).join('') +
+        '</tbody></table></div>';
+      }
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  /* ==================== TAB 4: HISTORIAL DE CAMBIOS ==================== */
+  async function cargarHistorial() {
+    const anio = document.getElementById('hist-anio').value;
+    const idGrupo = document.getElementById('hist-grupo').value;
+    try {
+      const res = await rpc('apiObtenerHistorialPrivilegios', [STATE.token, { anioServicio: anio, idGrupo: idGrupo }], 'Cargando historial...');
+      STATE.historialCache = res.registros || [];
+      filtrarHistorialLocal();
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function filtrarHistorialLocal() {
+    const q = (document.getElementById('hist-buscar').value || '').trim().toLowerCase();
+    const list = STATE.historialCache.filter(function (r) {
+      if (!q) return true;
+      return (r.nombre + ' ' + r.mes + ' ' + r.tipoCambio + ' ' + r.detalle).toLowerCase().indexOf(q) !== -1;
+    });
+    const tbody = document.getElementById('hist-tbody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center" style="padding:20px;color:var(--muted);">No se encontraron registros de cambios.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(function (r) {
+      return '<tr>' +
+        '<td><strong>' + esc(r.anioServicio) + '</strong> · ' + esc(r.mes) + '</td>' +
+        '<td><button class="link-btn" onclick="verFichaDe(\'' + esc(r.idPersona) + '\')">' + esc(r.nombre) + '</button></td>' +
+        '<td>' + esc(r.nombreGrupo) + '</td>' +
+        '<td class="text-center">' + badgeCat(r.categoriaAnterior) + '</td>' +
+        '<td class="text-center">' + badgeCat(r.categoriaNueva) + '</td>' +
+        '<td><strong>' + esc(r.tipoCambio) + '</strong></td>' +
+        '<td><small>' + esc(r.detalle) + '</small></td>' +
+        '<td><small style="color:var(--muted);">' + esc(r.fechaRegistro) + '<br>' + esc(r.usuario) + '</small></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  /* ==================== TAB 5: INTEGRANTES Y TRASLADOS ==================== */
+  function renderTablaIntegrantes() {
+    if (!STATE.catalogos) return;
+    const gf = document.getElementById('int-filtro-grupo').value;
+    const cf = document.getElementById('int-filtro-cat').value;
+    const q = (document.getElementById('int-buscar').value || '').trim().toLowerCase();
+
+    const list = STATE.catalogos.integrantes.filter(function (i) {
+      if (gf && i.idGrupoActual !== gf) return false;
+      if (cf) {
+        if (cf === 'PA') {
+          if (i.categoriaBase !== 'PA' && i.paContinuo !== 'SÍ') return false;
+        } else if (i.categoriaBase !== cf) {
+          return false;
+        }
+      }
+      if (q && i.nombre.toLowerCase().indexOf(q) === -1 && i.idPersona.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    document.getElementById('int-tbody').innerHTML = list.map(function (i) {
+      return '<tr>' +
+        '<td><code>' + esc(i.idPersona) + '</code></td>' +
+        '<td><button class="link-btn" onclick="verFichaDe(\'' + esc(i.idPersona) + '\')">' + esc(i.nombre) + '</button></td>' +
+        '<td>' + esc(nombreGrupoPorId(i.idGrupoActual)) + '</td>' +
+        '<td class="text-center">' + badgeCat(i.categoriaBase) + '</td>' +
+        '<td class="text-center">' + (i.paContinuo === 'SÍ' ? '<span class="badge cat-PA">SÍ</span>' : 'NO') + '</td>' +
+        '<td class="text-center">' + badgeEstado(i.estado) + '</td>' +
+        '<td class="text-right">' +
+          '<button class="btn btn-outline btn-sm" onclick="abrirModalIntegrante(\'' + esc(i.idPersona) + '\')">✏️ Editar / Trasladar</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function abrirModalIntegrante(idPersona) {
+    const p = idPersona ? STATE.catalogos.integrantes.find(function (x) { return x.idPersona === idPersona; }) : null;
+    document.getElementById('modal-int-titulo').textContent = p ? 'Editar / Trasladar Integrante (' + p.idPersona + ')' : 'Nuevo Integrante';
+    document.getElementById('m-int-id').value = p ? p.idPersona : '';
+    document.getElementById('m-int-nombre').value = p ? p.nombre : '';
+    document.getElementById('m-int-grupo').value = p ? p.idGrupoActual : (STATE.catalogos.todosLosGrupos[0] ? STATE.catalogos.todosLosGrupos[0].idGrupo : 'G01');
+    document.getElementById('m-int-cat').value = p ? p.categoriaBase : 'PUB';
+    document.getElementById('m-int-pa').value = p ? p.paContinuo : 'NO';
+    document.getElementById('m-int-estado').value = p ? p.estado : 'ACTIVO';
+    document.getElementById('m-int-motivo').value = '';
+    document.getElementById('modal-integrante').classList.remove('hidden');
+  }
+
+  async function submitIntegrante() {
+    const datos = {
+      idPersona: document.getElementById('m-int-id').value,
+      nombre: document.getElementById('m-int-nombre').value,
+      idGrupoActual: document.getElementById('m-int-grupo').value,
+      categoriaBase: document.getElementById('m-int-cat').value,
+      paContinuo: document.getElementById('m-int-pa').value,
+      estado: document.getElementById('m-int-estado').value,
+      motivo: document.getElementById('m-int-motivo').value
+    };
+    try {
+      await rpc('apiGuardarIntegrante', [STATE.token, datos], 'Guardando integrante...');
+      cerrarModal('modal-integrante');
+      const cat = await rpc('apiObtenerCatalogos', [STATE.token], 'Actualizando catálogos...');
+      STATE.catalogos = cat;
+      poblarSelectPersonasFicha();
+      renderTablaIntegrantes();
+      toast('Integrante guardado correctamente.');
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  /* ==================== TAB 6: ADMINISTRACIÓN ==================== */
+  async function cargarAdminData() {
+    renderTablaPeriodos();
+    try {
+      const [resUsr, resAud, resGrp] = await Promise.all([
+        rpc('apiListarUsuarios', [STATE.token], 'Cargando administración...'),
+        rpc('apiListarAuditoria', [STATE.token], false),
+        rpc('apiListarGrupos', [STATE.token], false)
+      ]);
+      STATE.usuariosAdmin = resUsr.usuarios || [];
+      STATE.gruposAdmin = resGrp.grupos || [];
+
+      document.getElementById('admin-grupos-tbody').innerHTML = STATE.gruposAdmin.map(function (g) {
+        const puedeEliminar = g.integrantesActivos === 0;
+        const labelElim = g.tieneHistorial ? '📦 Archivar' : '🗑️ Eliminar';
+        return '<tr>' +
+          '<td><code>' + esc(g.idGrupo) + '</code></td>' +
+          '<td><strong>' + esc(g.nombreGrupo) + '</strong>' + (g.descripcion ? '<div class="prev-hint">' + esc(g.descripcion) + '</div>' : '') + '</td>' +
+          '<td>' + esc(g.responsable || '—') + '</td>' +
+          '<td class="text-center"><strong>' + g.integrantesActivos + '</strong></td>' +
+          '<td class="text-center">' + badgeEstado(g.estado) + '</td>' +
+          '<td class="text-right" style="white-space:nowrap;">' +
+            '<button class="btn btn-outline btn-sm" onclick="abrirModalGrupo(\'' + esc(g.idGrupo) + '\')">✏️</button> ' +
+            (g.estado === 'ACTIVO' || !g.tieneHistorial
+              ? '<button class="btn btn-danger btn-sm" onclick="eliminarGrupoUI(\'' + esc(g.idGrupo) + '\')" ' + (puedeEliminar ? '' : 'title="Traslada primero a sus integrantes"') + '>' + labelElim + '</button>'
+              : '') +
+          '</td>' +
+        '</tr>';
+      }).join('');
+
+      document.getElementById('admin-usuarios-tbody').innerHTML = STATE.usuariosAdmin.map(function (u) {
+        return '<tr>' +
+          '<td><strong>' + esc(u.usuario) + '</strong></td>' +
+          '<td>' + esc(u.nombreCompleto) + '</td>' +
+          '<td>' + esc(u.rol) + (u.idGrupo ? ' (' + esc(u.idGrupo) + ')' : '') + '</td>' +
+          '<td class="text-center">' + badgeEstado(u.estado) + '</td>' +
+          '<td class="text-right"><button class="btn btn-outline btn-sm" onclick="abrirModalUsuario(\'' + esc(u.idUsuario) + '\')">✏️</button></td>' +
+        '</tr>';
+      }).join('');
+
+      document.getElementById('admin-auditoria-tbody').innerHTML = (resAud.registros || []).map(function (a) {
+        return '<tr>' +
+          '<td><small>' + esc(a.fecha) + '</small></td>' +
+          '<td><strong>' + esc(a.usuario) + '</strong></td>' +
+          '<td><code>' + esc(a.accion) + '</code></td>' +
+          '<td>' + esc(a.entidad) + '</td>' +
+          '<td><small>' + esc(a.detalle) + '</small></td>' +
+        '</tr>';
+      }).join('');
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function renderTablaPeriodos() {
+    if (!STATE.catalogos) return;
+    const anioSel = Number(document.getElementById('admin-filtro-anio').value);
+    const lista = STATE.catalogos.periodos
+      .filter(function (p) { return !anioSel || p.anioServicio === anioSel; })
+      .sort(function (a, b) { return a.ordenMes - b.ordenMes; });
+
+    document.getElementById('admin-periodos-tbody').innerHTML = lista.map(function (p) {
+      const esAbierto = p.estado === 'ABIERTO';
+      return '<tr>' +
+        '<td><code>' + esc(p.idPeriodo) + '</code></td>' +
+        '<td>' + p.anioServicio + '</td>' +
+        '<td><strong>' + esc(p.mes) + '</strong></td>' +
+        '<td class="text-center">' + badgeEstado(p.estado) + '</td>' +
+        '<td class="text-right">' +
+          '<button class="btn btn-sm ' + (esAbierto ? 'btn-outline' : 'btn-success') + '" onclick="togglePeriodo(\'' + esc(p.idPeriodo) + '\',\'' + (esAbierto ? 'CERRADO' : 'ABIERTO') + '\')">' +
+            (esAbierto ? '🔒 Cerrar' : '🔓 Abrir') +
+          '</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  async function togglePeriodo(idPeriodo, nuevoEstado) {
+    try {
+      await rpc('apiCambiarEstadoPeriodo', [STATE.token, idPeriodo, nuevoEstado], 'Actualizando periodo...');
+      STATE.catalogos = await rpc('apiObtenerCatalogos', [STATE.token], false);
+      poblarSelectsGlobales();
+      renderTablaPeriodos();
+      toast('Periodo ' + idPeriodo + ' ahora está ' + nuevoEstado + '.');
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  async function crearNuevoAnio() {
+    const anio = document.getElementById('admin-nuevo-anio').value;
+    if (!anio) { toast('Escribe el año de servicio (ej: 2027 o 2029).', 'err'); return; }
+    try {
+      await rpc('apiCrearAnioServicio', [STATE.token, anio], 'Creando 12 meses...');
+      STATE.catalogos = await rpc('apiObtenerCatalogos', [STATE.token], false);
+      poblarSelectsGlobales();
+      document.getElementById('admin-filtro-anio').value = String(anio);
+      renderTablaPeriodos();
+      document.getElementById('admin-nuevo-anio').value = '';
+      toast('Año de servicio ' + anio + ' creado.');
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  async function eliminarAnioSeleccionado() {
+    const anio = document.getElementById('admin-filtro-anio').value;
+    if (!anio) return;
+    const ok = confirm(
+      '¿Seguro que deseas eliminar el Año de Servicio ' + anio + '?\n\n' +
+      '• Tus 106 integrantes NO se borran.\n' +
+      '• Por seguridad, el sistema solo permite borrar años que NO tengan informes mensuales guardados.'
+    );
+    if (!ok) return;
+    try {
+      const res = await rpc('apiEliminarAnioServicio', [STATE.token, anio], 'Eliminando año ' + anio + '...');
+      STATE.catalogos = await rpc('apiObtenerCatalogos', [STATE.token], false);
+      poblarSelectsGlobales();
+      renderTablaPeriodos();
+      toast('Año ' + res.anioEliminado + ' eliminado correctamente.');
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function abrirModalUsuario(idUsuario) {
+    const u = idUsuario ? STATE.usuariosAdmin.find(function (x) { return x.idUsuario === idUsuario; }) : null;
+    document.getElementById('modal-usr-titulo').textContent = u ? 'Editar Usuario (' + u.usuario + ')' : 'Nuevo Usuario';
+    document.getElementById('m-usr-id').value = u ? u.idUsuario : '';
+    document.getElementById('m-usr-usuario').value = u ? u.usuario : '';
+    document.getElementById('m-usr-pin').value = '';
+    document.getElementById('m-usr-nombre').value = u ? u.nombreCompleto : '';
+    document.getElementById('m-usr-correo').value = u ? u.correo : '';
+    document.getElementById('m-usr-rol').value = u ? u.rol : 'RESPONSABLE';
+    document.getElementById('m-usr-grupo').value = u && u.idGrupo ? u.idGrupo : 'G01';
+    document.getElementById('m-usr-estado').value = u ? u.estado : 'ACTIVO';
+    toggleGrupoUsuarioModal();
+    document.getElementById('modal-usuario').classList.remove('hidden');
+  }
+
+  function toggleGrupoUsuarioModal() {
+    const rol = document.getElementById('m-usr-rol').value;
+    document.getElementById('m-usr-grupo-wrap').classList.toggle('hidden', rol !== 'RESPONSABLE');
+  }
+
+  async function submitUsuario() {
+    const datos = {
+      idUsuario: document.getElementById('m-usr-id').value,
+      usuario: document.getElementById('m-usr-usuario').value,
+      pin: document.getElementById('m-usr-pin').value,
+      nombreCompleto: document.getElementById('m-usr-nombre').value,
+      correo: document.getElementById('m-usr-correo').value,
+      rol: document.getElementById('m-usr-rol').value,
+      idGrupo: document.getElementById('m-usr-grupo').value,
+      estado: document.getElementById('m-usr-estado').value
+    };
+    try {
+      await rpc('apiGuardarUsuario', [STATE.token, datos], 'Guardando usuario...');
+      cerrarModal('modal-usuario');
+      await cargarAdminData();
+      toast('Usuario guardado correctamente.');
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function abrirModalGrupo(idGrupo) {
+    const g = idGrupo ? STATE.gruposAdmin.find(function (x) { return x.idGrupo === idGrupo; }) : null;
+    document.getElementById('modal-grp-titulo').textContent = g ? 'Editar Grupo (' + g.idGrupo + ')' : 'Nuevo Grupo de Servicio';
+    document.getElementById('m-grp-id').value = g ? g.idGrupo : '';
+    document.getElementById('m-grp-nombre').value = g ? g.nombreGrupo : '';
+    document.getElementById('m-grp-responsable').value = g ? g.responsable : '';
+    document.getElementById('m-grp-desc').value = g ? g.descripcion : '';
+    document.getElementById('m-grp-estado').value = g ? g.estado : 'ACTIVO';
+
+    document.getElementById('m-grp-estado-wrap').classList.toggle('hidden', !g);
+    document.getElementById('m-grp-crear-usr-box').classList.toggle('hidden', !!g);
+    document.getElementById('m-grp-crear-usr').checked = !g;
+    document.getElementById('m-grp-nuevo-usr').value = '';
+    document.getElementById('m-grp-nuevo-pin').value = '';
+    toggleCrearUsuarioGrupo();
+
+    document.getElementById('modal-grupo').classList.remove('hidden');
+  }
+
+  function toggleCrearUsuarioGrupo() {
+    const chk = document.getElementById('m-grp-crear-usr').checked;
+    document.getElementById('m-grp-usr-fields').classList.toggle('hidden', !chk);
+  }
+
+  async function submitGrupo() {
+    const idGrupo = document.getElementById('m-grp-id').value;
+    const crearUsr = !idGrupo && document.getElementById('m-grp-crear-usr').checked;
+    const datos = {
+      idGrupo: idGrupo,
+      nombreGrupo: document.getElementById('m-grp-nombre').value,
+      responsable: document.getElementById('m-grp-responsable').value,
+      descripcion: document.getElementById('m-grp-desc').value,
+      estado: document.getElementById('m-grp-estado').value,
+      crearUsuario: crearUsr,
+      nuevoUsuario: document.getElementById('m-grp-nuevo-usr').value,
+      nuevoPin: document.getElementById('m-grp-nuevo-pin').value
+    };
+    try {
+      const res = await rpc('apiGuardarGrupo', [STATE.token, datos], 'Guardando grupo...');
+      cerrarModal('modal-grupo');
+      STATE.catalogos = await rpc('apiObtenerCatalogos', [STATE.token], false);
+      poblarSelectsGlobales();
+      await cargarAdminData();
+      toast('Grupo guardado (' + res.idGrupo + ')' + (res.usuarioCreado ? ' + usuario "' + res.usuarioCreado + '" creado.' : '.'));
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  async function eliminarGrupoUI(idGrupo) {
+    const g = STATE.gruposAdmin.find(function (x) { return x.idGrupo === idGrupo; });
+    if (!g) return;
+    if (g.integrantesActivos > 0) {
+      toast('Primero traslada a los ' + g.integrantesActivos + ' integrantes activos de ' + g.nombreGrupo + ' a otros grupos.', 'err');
+      return;
+    }
+    const msg = g.tieneHistorial
+      ? '¿Archivar ' + g.nombreGrupo + '?\n\nComo tiene informes históricos, se marcará INACTIVO para desaparecer de meses futuros sin perder la trazabilidad pasada. Su usuario responsable también se desactivará.'
+      : '¿Eliminar permanentemente ' + g.nombreGrupo + '?\n\nEste grupo tiene 0 integrantes y 0 informes registrados.';
+    if (!confirm(msg)) return;
+
+    try {
+      const res = await rpc('apiEliminarGrupo', [STATE.token, idGrupo], 'Procesando grupo...');
+      STATE.catalogos = await rpc('apiObtenerCatalogos', [STATE.token], false);
+      poblarSelectsGlobales();
+      await cargarAdminData();
+      toast(res.mensaje);
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+</script>
+
 </body>
 </html>
