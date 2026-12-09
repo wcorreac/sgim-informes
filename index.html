@@ -9,6 +9,8 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="manifest" href="manifest.json">
   <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <title>SGIM Congregaci&#243;n</title>
   <style>
   :root {
@@ -1259,7 +1261,11 @@
                 <p class="page-subtitle">Horas totales, horas PR/PA, meses exactos con cada privilegio e historial completo por persona.</p>
               </div>
             </div>
-            <button class="btn btn-outline" onclick="window.print()">Imprimir / PDF</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-descargar-s21" class="btn btn-primary" onclick="descargarS21Individual()" disabled>Descargar S-21 (PDF Editable)</button>
+              <button class="btn btn-soft-blue" onclick="descargarS21MasivoZip()">Descargar Lote S-21 (ZIP)</button>
+              <button class="btn btn-outline" onclick="window.print()">Imprimir / PDF</button>
+            </div>
           </div>
 
           <div class="card no-print">
@@ -1598,9 +1604,58 @@
           <option value="INACTIVO">INACTIVO (ocultar de formularios futuros)</option>
         </select>
       </div>
-      <div class="field">
+      <div class="field" style="margin-bottom:12px;">
         <label>Motivo / Nota (opcional, &#250;til en traslados o cambios)</label>
         <input id="m-int-motivo" type="text" placeholder="Ej: Traslado del Grupo 2 al Grupo 4">
+      </div>
+      <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:4px;">
+        <div style="font-size:12px;font-weight:700;color:var(--navy-950);margin-bottom:10px;">Datos de cabecera para Tarjeta S-21 (opcionales)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div class="field" style="min-width:0;">
+            <label>Fecha de nacimiento</label>
+            <input id="m-int-fnac" type="text" placeholder="DD/MM/AAAA">
+          </div>
+          <div class="field" style="min-width:0;">
+            <label>Fecha de bautismo</label>
+            <input id="m-int-fbaut" type="text" placeholder="DD/MM/AAAA">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div class="field" style="min-width:0;">
+            <label>Sexo</label>
+            <select id="m-int-sexo">
+              <option value="">&#8212; Sin definir &#8212;</option>
+              <option value="Hombre">Hombre</option>
+              <option value="Mujer">Mujer</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:0;">
+            <label>Esperanza</label>
+            <select id="m-int-esp">
+              <option value="Otras ovejas">Otras ovejas</option>
+              <option value="Ungido">Ungido</option>
+              <option value="">&#8212; Sin marcar &#8212;</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field" style="min-width:0;">
+            <label>Nombramiento</label>
+            <select id="m-int-nomb">
+              <option value="">Ninguno</option>
+              <option value="Anciano">Anciano</option>
+              <option value="Siervo ministerial">Siervo ministerial</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:0;">
+            <label>Privilegio especial</label>
+            <select id="m-int-privesp">
+              <option value="">Ninguno</option>
+              <option value="Precursor especial">Precursor especial</option>
+              <option value="Misionero">Misionero en el campo</option>
+            </select>
+          </div>
+        </div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-outline" onclick="cerrarModal('modal-integrante')">Cancelar</button>
@@ -1740,7 +1795,9 @@
     filasEditadas: [],
     historialCache: [],
     usuariosAdmin: [],
-    gruposAdmin: []
+    gruposAdmin: [],
+    fichaActual: null,
+    s21TemplateBytes: null
   };
 
   /* ==================== UTILIDADES UI Y RPC ==================== */
@@ -2578,12 +2635,16 @@
     const idPersona = document.getElementById('ficha-persona').value;
     const anio = document.getElementById('ficha-anio').value;
     if (!idPersona) {
+      STATE.fichaActual = null;
+      document.getElementById('btn-descargar-s21').disabled = true;
       document.getElementById('ficha-resultado').classList.add('hidden');
       return;
     }
 
     try {
       const data = await rpc('apiObtenerFichaPersona', [STATE.token, idPersona, anio], 'Generando ficha de trazabilidad...');
+      STATE.fichaActual = data;
+      document.getElementById('btn-descargar-s21').disabled = false;
       const p = data.persona;
       const r = data.resumen;
 
@@ -2762,6 +2823,12 @@
     document.getElementById('m-int-pa').value = p ? p.paContinuo : 'NO';
     document.getElementById('m-int-estado').value = p ? p.estado : 'ACTIVO';
     document.getElementById('m-int-motivo').value = '';
+    document.getElementById('m-int-fnac').value = p ? (p.fechaNacimiento || '') : '';
+    document.getElementById('m-int-fbaut').value = p ? (p.fechaBautismo || '') : '';
+    document.getElementById('m-int-sexo').value = p ? (p.sexo || '') : '';
+    document.getElementById('m-int-esp').value = p ? (p.esperanza !== undefined ? p.esperanza : 'Otras ovejas') : 'Otras ovejas';
+    document.getElementById('m-int-nomb').value = p ? (p.nombramiento || '') : '';
+    document.getElementById('m-int-privesp').value = p ? (p.privilegioEspecial || '') : '';
     document.getElementById('modal-integrante').classList.remove('hidden');
   }
 
@@ -2773,7 +2840,13 @@
       categoriaBase: document.getElementById('m-int-cat').value,
       paContinuo: document.getElementById('m-int-pa').value,
       estado: document.getElementById('m-int-estado').value,
-      motivo: document.getElementById('m-int-motivo').value
+      motivo: document.getElementById('m-int-motivo').value,
+      fechaNacimiento: document.getElementById('m-int-fnac').value,
+      fechaBautismo: document.getElementById('m-int-fbaut').value,
+      sexo: document.getElementById('m-int-sexo').value,
+      esperanza: document.getElementById('m-int-esp').value,
+      nombramiento: document.getElementById('m-int-nomb').value,
+      privilegioEspecial: document.getElementById('m-int-privesp').value
     };
     try {
       await rpc('apiGuardarIntegrante', [STATE.token, datos], 'Guardando integrante...');
@@ -3022,6 +3095,184 @@
       await cargarAdminData();
       toast(res.mensaje);
     } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  /* ==================== GENERADOR PDF EDITABLE S-21-S (pdf-lib + JSZip) ==================== */
+  async function obtenerPlantillaS21() {
+    if (STATE.s21TemplateBytes) return STATE.s21TemplateBytes;
+    if (typeof PDFLib === 'undefined') {
+      throw new Error('El generador PDF editable S-21 está disponible desde el enlace web de GitHub Pages (requiere la plantilla S-21-S.pdf).');
+    }
+    const resp = await fetch('S-21-S.pdf');
+    if (!resp.ok) {
+      throw new Error('No se encontró el archivo S-21-S.pdf en el repositorio de GitHub Pages. Súbelo junto a index.html.');
+    }
+    const buf = await resp.arrayBuffer();
+    STATE.s21TemplateBytes = new Uint8Array(buf);
+    return STATE.s21TemplateBytes;
+  }
+
+  async function generarPdfS21EditableBytes(templateBytes, ficha) {
+    const pdfDoc = await PDFLib.PDFDocument.load(templateBytes);
+    const form = pdfDoc.getForm();
+    const p = ficha.persona || {};
+    const meses = ficha.mesesDetalle || [];
+
+    function setTxt(fieldName, valor) {
+      try {
+        const field = form.getTextField(fieldName);
+        field.setText(valor !== null && valor !== undefined ? String(valor) : '');
+      } catch (e) {}
+    }
+    function setChk(fieldName, checked) {
+      try {
+        const field = form.getCheckBox(fieldName);
+        if (checked) field.check();
+        else field.uncheck();
+      } catch (e) {}
+    }
+
+    // Determinar si fue Precursor Regular en algún mes del año o categoría base
+    const tuvoPR = String(p.categoriaBase || '').toUpperCase() === 'PR' ||
+      meses.some(function (m) { return String(m.categoria || '').toUpperCase() === 'PR'; });
+
+    // Cabecera oficial S-21-S (11/23)
+    setTxt('900_1_Text_SanSerif', p.nombre || '');
+    setTxt('900_2_Text_SanSerif', p.fechaNacimiento || '');
+    setChk('900_3_CheckBox', p.sexo === 'Hombre');
+    setChk('900_4_CheckBox', p.sexo === 'Mujer');
+    setTxt('900_5_Text_SanSerif', p.fechaBautismo || '');
+    setChk('900_6_CheckBox', p.esperanza === 'Otras ovejas');
+    setChk('900_7_CheckBox', p.esperanza === 'Ungido');
+    setChk('900_8_CheckBox', p.nombramiento === 'Anciano');
+    setChk('900_9_CheckBox', p.nombramiento === 'Siervo ministerial');
+    setChk('900_10_CheckBox', tuvoPR);
+    setChk('900_11_CheckBox', p.privilegioEspecial === 'Precursor especial');
+    setChk('900_12_CheckBox', p.privilegioEspecial === 'Misionero');
+    setTxt('900_13_Text_C_SanSerif', String(ficha.anioServicio || ''));
+
+    // 12 meses: orden 1 (Septiembre) -> código 20 ... orden 12 (Agosto) -> código 31
+    let totalHoras = 0;
+    meses.forEach(function (m) {
+      const orden = Number(m.orden);
+      if (orden < 1 || orden > 12) return;
+      const code = 19 + orden;
+      const cat = String(m.categoria || '').toUpperCase();
+      const hrsNum = m.horas !== '' && m.horas !== null && m.horas !== undefined ? Number(m.horas) : 0;
+      const curNum = m.cursosBiblicos !== '' && m.cursosBiblicos !== null && m.cursosBiblicos !== undefined ? Number(m.cursosBiblicos) : 0;
+      const esPrec = (cat === 'PR' || cat === 'PA');
+      const participo = m.registrado && (m.participo === 'SÍ' || (esPrec && hrsNum > 0));
+
+      if (esPrec && hrsNum > 0) totalHoras += hrsNum;
+
+      setChk('901_' + code + '_CheckBox', participo);
+      setTxt('902_' + code + '_Text_C_SanSerif', curNum > 0 ? String(curNum) : '');
+      setChk('903_' + code + '_CheckBox', cat === 'PA');
+      setTxt('904_' + code + '_S21_Value', (esPrec && hrsNum > 0) ? String(hrsNum) : '');
+      setTxt('905_' + code + '_Text_SanSerif', m.observacion || '');
+    });
+
+    // Fila Total (código 32)
+    setTxt('904_32_S21_Value', totalHoras > 0 ? String(totalHoras) : '');
+
+    try { form.updateFieldAppearances(); } catch (e) {}
+    return await pdfDoc.save();
+  }
+
+  function nombreArchivoSeguro(texto) {
+    return String(texto || 'ARCHIVO')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^A-Za-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '');
+  }
+
+  function descargarBlob(blob, nombreArchivo) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombreArchivo;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
+
+  async function descargarS21Individual() {
+    if (!STATE.fichaActual) {
+      toast('Primero selecciona una persona para consultar su ficha.', 'err');
+      return;
+    }
+    if (STATE.fichaActual.anioServicio === 'TODOS') {
+      toast('Selecciona un Año de Servicio específico (ej. 2027) para descargar la tarjeta S-21.', 'err');
+      return;
+    }
+    try {
+      mostrarLoader('Generando PDF editable S-21...');
+      const tpl = await obtenerPlantillaS21();
+      const bytes = await generarPdfS21EditableBytes(tpl, STATE.fichaActual);
+      const nombreFile = 'S21_' + STATE.fichaActual.anioServicio + '_' + nombreArchivoSeguro(STATE.fichaActual.persona.nombre) + '.pdf';
+      descargarBlob(new Blob([bytes], { type: 'application/pdf' }), nombreFile);
+      ocultarLoader();
+      toast('PDF editable descargado: ' + nombreFile);
+    } catch (err) {
+      ocultarLoader();
+      toast(err.message, 'err');
+    }
+  }
+
+  async function descargarS21MasivoZip() {
+    const anioVal = document.getElementById('ficha-anio').value;
+    if (!anioVal || anioVal === 'TODOS') {
+      toast('Selecciona un Año de Servicio específico (ej. 2027) para generar el lote ZIP.', 'err');
+      return;
+    }
+    if (typeof JSZip === 'undefined') {
+      toast('La descarga masiva ZIP está disponible desde el enlace web de GitHub Pages.', 'err');
+      return;
+    }
+    const idGrupo = document.getElementById('ficha-filtro-grupo').value;
+    const etiqueta = idGrupo ? nombreGrupoPorId(idGrupo) : 'toda la congregación';
+    if (!confirm('¿Generar y descargar todos los PDFs editables S-21 de ' + etiqueta + ' (Año ' + anioVal + ') en un archivo ZIP?')) {
+      return;
+    }
+
+    try {
+      const [tpl, data] = await Promise.all([
+        obtenerPlantillaS21(),
+        rpc('apiObtenerDatosS21Masivo', [STATE.token, idGrupo, anioVal], 'Obteniendo datos de ' + etiqueta + '...')
+      ]);
+
+      const tarjetas = data.tarjetas || [];
+      if (tarjetas.length === 0) {
+        toast('No hay integrantes activos para exportar.', 'err');
+        return;
+      }
+
+      mostrarLoader('Generando ' + tarjetas.length + ' PDFs editables S-21...');
+      const zip = new JSZip();
+      for (let i = 0; i < tarjetas.length; i++) {
+        const t = tarjetas[i];
+        if (i % 10 === 0) {
+          document.getElementById('loader-text').textContent = 'Generando PDF ' + (i + 1) + ' de ' + tarjetas.length + '...';
+        }
+        const pdfBytes = await generarPdfS21EditableBytes(tpl, t);
+        const carpeta = nombreArchivoSeguro(t.persona.nombreGrupoActual);
+        const archivo = 'S21_' + data.anioServicio + '_' + nombreArchivoSeguro(t.persona.nombre) + '.pdf';
+        zip.folder(carpeta).file(archivo, pdfBytes);
+      }
+
+      document.getElementById('loader-text').textContent = 'Comprimiendo archivo ZIP...';
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const nombreZip = 'S21_' + data.anioServicio + '_' + nombreArchivoSeguro(data.grupoLabel) + '.zip';
+      descargarBlob(zipBlob, nombreZip);
+      ocultarLoader();
+      toast('ZIP descargado con ' + tarjetas.length + ' PDFs editables S-21.');
+    } catch (err) {
+      ocultarLoader();
       toast(err.message, 'err');
     }
   }
