@@ -3116,19 +3116,63 @@
 
   async function generarPdfS21EditableBytes(templateBytes, ficha) {
     const pdfDoc = await PDFLib.PDFDocument.load(templateBytes);
+
+    // S-21-S oficial trae /AcroForm /Fields vacío ([ ]) y los 75 widgets solo en Page /Annots.
+    // Los registramos en /AcroForm /Fields antes de usar pdfDoc.getForm().
+    const PDFName = PDFLib.PDFName;
+    const PDFArray = PDFLib.PDFArray;
+    const PDFDict = PDFLib.PDFDict;
+    const PDFBool = PDFLib.PDFBool;
+    const acroFormDict = pdfDoc.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict);
+    if (acroFormDict) {
+      let fieldsArr = acroFormDict.lookupMaybe(PDFName.of('Fields'), PDFArray);
+      if (!fieldsArr) {
+        fieldsArr = pdfDoc.context.obj([]);
+        acroFormDict.set(PDFName.of('Fields'), fieldsArr);
+      }
+      if (fieldsArr.size() === 0) {
+        const page0 = pdfDoc.getPages()[0];
+        const annots = page0 && page0.node.Annots();
+        if (annots) {
+          for (let i = 0; i < annots.size(); i++) {
+            const ref = annots.get(i);
+            const annot = pdfDoc.context.lookupMaybe(ref, PDFDict);
+            if (annot && annot.get(PDFName.of('T')) && annot.get(PDFName.of('FT'))) {
+              fieldsArr.push(ref);
+            }
+          }
+        }
+      }
+      acroFormDict.set(PDFName.of('NeedAppearances'), PDFBool.True);
+    }
+
     const form = pdfDoc.getForm();
+    const helvFont = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+
+    // Mapa normalizado (elimina cualquier BOM UTF-16 o espacio residual en nombres de campo)
+    const mapaCampos = {};
+    form.getFields().forEach(function (fld) {
+      const clave = String(fld.getName() || '').replace(/^\uFEFF/, '').trim();
+      mapaCampos[clave] = fld;
+    });
+    if (Object.keys(mapaCampos).length === 0) {
+      throw new Error('No se pudieron leer los campos editables de S-21-S.pdf.');
+    }
+
     const p = ficha.persona || {};
     const meses = ficha.mesesDetalle || [];
 
     function setTxt(fieldName, valor) {
       try {
-        const field = form.getTextField(fieldName);
-        field.setText(valor !== null && valor !== undefined ? String(valor) : '');
+        const field = mapaCampos[fieldName] || form.getTextField(fieldName);
+        const txt = valor !== null && valor !== undefined ? String(valor) : '';
+        field.setText(txt);
+        field.updateAppearances(helvFont);
       } catch (e) {}
     }
     function setChk(fieldName, checked) {
       try {
-        const field = form.getCheckBox(fieldName);
+        const field = mapaCampos[fieldName] || form.getCheckBox(fieldName);
         if (checked) field.check();
         else field.uncheck();
       } catch (e) {}
@@ -3177,7 +3221,6 @@
     // Fila Total (código 32)
     setTxt('904_32_S21_Value', totalHoras > 0 ? String(totalHoras) : '');
 
-    try { form.updateFieldAppearances(); } catch (e) {}
     return await pdfDoc.save();
   }
 
