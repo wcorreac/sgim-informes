@@ -1,0 +1,17 @@
+{
+  "name": "SGIM Congregación — Informes y Trazabilidad",
+  "short_name": "SGIM Informes",
+  "description": "Sistema de Gestión de Informes Mensuales por Grupo y Trazabilidad de Privilegios",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eef2f7",
+  "theme_color": "#16294b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
