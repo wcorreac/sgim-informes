@@ -972,7 +972,7 @@
         </button>
       </form>
       <p style="margin-top:16px;margin-bottom:0;font-size:11.5px;text-align:center;color:#94a3b8;">
-        Versi&#243;n 1.2.0 &#183; Acceso seguro por grupo y rol
+        Versi&#243;n 1.3.0 &#183; Acceso seguro por grupo y rol
       </p>
     </div>
   </section>
@@ -994,19 +994,23 @@
       </div>
 
       <nav class="sidebar-nav" id="main-nav">
-        <button class="nav-tab active" data-tab="dashboard" onclick="cambiarTab('dashboard')">
+        <button class="nav-tab informe-tab active" data-tab="dashboard" onclick="cambiarTab('dashboard')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           <span>Inicio (Dashboard)</span>
         </button>
-        <button class="nav-tab" data-tab="registro" onclick="cambiarTab('registro')">
+        <button class="nav-tab informe-tab" data-tab="registro" onclick="cambiarTab('registro')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
           <span>Registro Mensual</span>
         </button>
-        <button class="nav-tab" data-tab="ficha" onclick="cambiarTab('ficha')">
+        <button class="nav-tab asistencia-only" data-tab="asistencia" onclick="cambiarTab('asistencia')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+          <span>Asistencia (S-3)</span>
+        </button>
+        <button class="nav-tab informe-tab" data-tab="ficha" onclick="cambiarTab('ficha')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="14"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M12 14l-4.5 2.5"/><path d="M12 14l4.5 2.5"/></svg>
           <span>Ficha de Trazabilidad</span>
         </button>
-        <button class="nav-tab" data-tab="historial" onclick="cambiarTab('historial')">
+        <button class="nav-tab informe-tab" data-tab="historial" onclick="cambiarTab('historial')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><polyline points="12 7 12 12 15 14"/></svg>
           <span>Historial de Cambios</span>
         </button>
@@ -1248,6 +1252,129 @@
                 <button id="btn-aprobar-informe" class="btn btn-success hidden" onclick="revisarInforme('APROBADO')">Aprobar</button>
                 <button id="btn-observar-informe" class="btn btn-warning hidden" onclick="pedirObservacionInforme()">Observar</button>
                 <button id="btn-reabrir-informe" class="btn btn-outline hidden" onclick="revisarInforme('BORRADOR')">Reabrir</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2B: ASISTENCIA A REUNIONES (S-3) ==================== -->
+        <section id="tab-asistencia" class="tab-panel hidden">
+          <div class="page-header">
+            <div class="page-title-group">
+              <div class="page-title-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+              </div>
+              <div>
+                <h1 class="page-title">Asistencia a las Reuniones (S-3)</h1>
+                <p class="page-subtitle">Conteo semanal (Entre semana y Fin de semana). El promedio del fin de semana alimenta autom&#225;ticamente al Reporte S-1.</p>
+              </div>
+            </div>
+            <div class="page-controls">
+              <label class="inline-filter">
+                A&#241;o de servicio:
+                <select id="asis-anio" onchange="onCambioAnioAsis()"></select>
+              </label>
+              <label class="inline-filter">
+                Mes:
+                <select id="asis-periodo" onchange="cargarAsistencia()"></select>
+              </label>
+              <button class="btn btn-soft-blue" onclick="descargarReporteS3Pdf()">Descargar S-3 (PDF Editable)</button>
+            </div>
+          </div>
+
+          <div id="asis-kpis" class="kpi-grid"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Informe Mensual de Asistencia &#8212; <span id="asis-titulo-mes"></span></h2>
+                <p class="card-subtitle">Deja vac&#237;a cualquier semana sin reuni&#243;n (ej. Asamblea) y el promedio dividir&#225; solo entre las semanas llenas.</p>
+              </div>
+              <div class="field" style="min-width:240px;">
+                <label>Nombre de la congregaci&#243;n (para S-3 / S-1)</label>
+                <input id="asis-congregacion" type="text" placeholder="Ej: Congregaci&#243;n Pachacutec">
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom:14px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="min-width:190px;">Reuni&#243;n</th>
+                    <th class="text-center">1.&#170; semana</th>
+                    <th class="text-center">2.&#170; semana</th>
+                    <th class="text-center">3.&#170; semana</th>
+                    <th class="text-center">4.&#170; semana</th>
+                    <th class="text-center">5.&#170; semana</th>
+                    <th class="text-center">Total</th>
+                    <th class="text-center">Promedio</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Reuni&#243;n de entre semana</strong></td>
+                    <td class="text-center"><input id="asis-es-1" type="number" min="0" class="num-input" placeholder="&#8212;" oninput="recalcularAsistenciaEnVivo()"></td>
+                    <td class="text-center"><input id="asis-es-2" type="number" min="0" class="num-input" placeholder="&#8212;" oninput="recalcularAsistenciaEnVivo()"></td>
+                    <td class="text-center"><input id="asis-es-3" type="number" min="0" class="num-input" placeholder="&#8212;" oninput="recalcularAsistenciaEnVivo()"></td>
+                    <td class="text-center"><input id="asis-es-4" type="number" min="0" class="num-input" placeholder="&#8212;" oninput="recalcularAsistenciaEnVivo()"></td>
+                    <td class="text-center"><input id="asis-es-5" type="number" min="0" class="num-input" placeholder="&#8212;" oninput="recalcularAsistenciaEnVivo()"></td>
+                    <td class="text-center"><strong id="asis-es-total">0</strong></td>
+                    <td class="text-center"><strong id="asis-es-prom" style="font-size:15px;color:var(--success);">0</strong><div id="asis-es-exact" class="prev-hint"></div></td>
+                  </tr>
+                  <tr style="background:#f5f9ff;">
+                    <td>
+                      <strong>Reuni&#243;n del fin de semana</strong>
+                      <span class="prev-hint" style="color:var(--primary);font-weight:600;">Alimenta al Reporte S-1</span>
+                    </td>
+                    <td class="text-center"><input id="asis-fs-1" type="number" min="0" class="num-input" placeholder="&#8212;" oninput="recalcularAsistenciaEnVivo()"></td>
+                    <td class="text-center"><input id="asis-fs-2" type="number" min="0" class="num-input" placeholder="&#8212;" oninput="recalcularAsistenciaEnVivo()"></td>
+                    <td class="text-center"><input id="asis-fs-3" type="number" min="0" class="num-input" placeholder="&#8212;" oninput="recalcularAsistenciaEnVivo()"></td>
+                    <td class="text-center"><input id="asis-fs-4" type="number" min="0" class="num-input" placeholder="&#8212;" oninput="recalcularAsistenciaEnVivo()"></td>
+                    <td class="text-center"><input id="asis-fs-5" type="number" min="0" class="num-input" placeholder="&#8212;" oninput="recalcularAsistenciaEnVivo()"></td>
+                    <td class="text-center"><strong id="asis-fs-total">0</strong></td>
+                    <td class="text-center"><strong id="asis-fs-prom" style="font-size:15px;color:var(--primary);">0</strong><div id="asis-fs-exact" class="prev-hint"></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="field" style="margin-bottom:14px;">
+              <label for="asis-obs">Observaci&#243;n del mes (opcional)</label>
+              <input id="asis-obs" type="text" placeholder="Ej: Semana 3 hubo Asamblea de Circuito; incluye conectados por Zoom">
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div id="asis-meta-info" style="font-size:12px;color:var(--muted);"></div>
+              <button class="btn btn-primary" onclick="guardarAsistenciaUI()">Guardar Asistencia</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header" style="margin-bottom:8px;">
+                <h3 class="card-title">Tendencia Anual de Asistencia (Promedios)</h3>
+                <div class="legend-row">
+                  <span class="legend-item"><span class="dot dot-blue"></span> Fin de semana</span>
+                  <span class="legend-item"><span class="dot dot-green"></span> Entre semana</span>
+                </div>
+              </div>
+              <div id="asis-trend-chart" class="chart-box"></div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h3 class="card-title" style="margin-bottom:10px;">Resumen Mensual del A&#241;o de Servicio</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mes</th>
+                      <th class="text-center">Prom. Entre Sem.</th>
+                      <th class="text-center">Prom. Fin Sem.</th>
+                      <th>Nota</th>
+                    </tr>
+                  </thead>
+                  <tbody id="asis-anual-tbody"></tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -1696,6 +1823,7 @@
           <label>Rol</label>
           <select id="m-usr-rol" onchange="toggleGrupoUsuarioModal()">
             <option value="RESPONSABLE">RESPONSABLE DE GRUPO</option>
+            <option value="ASISTENCIA">ASISTENCIA (Solo registro S-3)</option>
             <option value="SUPERVISOR">SUPERVISOR</option>
             <option value="ADMIN">ADMINISTRADOR</option>
           </select>
@@ -1801,7 +1929,8 @@
     usuariosAdmin: [],
     gruposAdmin: [],
     fichaActual: null,
-    s21TemplateBytes: null
+    s21TemplateBytes: null,
+    asistenciaActual: null
   };
 
   /* ==================== UTILIDADES UI Y RPC ==================== */
@@ -2015,6 +2144,15 @@
       // Visibilidad por rol
       const esAdmin = cat.sesion.rol === 'ADMIN';
       const esAdminOSup = esAdmin || cat.sesion.rol === 'SUPERVISOR';
+      const esSoloAsistencia = cat.sesion.rol === 'ASISTENCIA';
+      const puedeVerAsistencia = esAdminOSup || esSoloAsistencia;
+
+      document.querySelectorAll('.informe-tab').forEach(function (el) {
+        el.classList.toggle('hidden', esSoloAsistencia);
+      });
+      document.querySelectorAll('.asistencia-only').forEach(function (el) {
+        el.classList.toggle('hidden', !puedeVerAsistencia);
+      });
       document.querySelectorAll('.admin-only').forEach(function (el) {
         el.classList.toggle('hidden', !esAdminOSup);
       });
@@ -2023,7 +2161,7 @@
       });
 
       poblarSelectsGlobales();
-      cambiarTab('dashboard');
+      cambiarTab(esSoloAsistencia ? 'asistencia' : 'dashboard');
     } catch (err) {
       forzarLogoutLocal();
       toast(err.message, 'err');
@@ -2106,6 +2244,12 @@
     cargarRegistro();
   }
 
+  function onCambioAnioAsis() {
+    const anio = document.getElementById('asis-anio').value;
+    poblarMesesPorAnio('asis-periodo', anio, null);
+    cargarAsistencia();
+  }
+
   function poblarSelectsGlobales() {
     const cat = STATE.catalogos;
     const periodoAbierto = cat.periodos.find(function (p) { return p.estado === 'ABIERTO'; }) || cat.periodos[0];
@@ -2115,7 +2259,7 @@
       return '<option value="' + a + '">Año ' + a + '</option>';
     }).join('');
 
-    ['dash-anio', 'reg-anio', 'admin-filtro-anio'].forEach(function (id) {
+    ['dash-anio', 'reg-anio', 'asis-anio', 'admin-filtro-anio'].forEach(function (id) {
       const sel = document.getElementById(id);
       if (!sel) return;
       const prev = sel.value;
@@ -2129,6 +2273,7 @@
 
     poblarMesesPorAnio('dash-periodo', document.getElementById('dash-anio').value, periodoAbierto ? periodoAbierto.idPeriodo : null);
     poblarMesesPorAnio('reg-periodo', document.getElementById('reg-anio').value, periodoAbierto ? periodoAbierto.idPeriodo : null);
+    poblarMesesPorAnio('asis-periodo', document.getElementById('asis-anio').value, periodoAbierto ? periodoAbierto.idPeriodo : null);
 
     const optsGrupos = cat.grupos.map(function (g) {
       return '<option value="' + esc(g.idGrupo) + '">' + esc(g.nombre) + '</option>';
@@ -2175,6 +2320,7 @@
 
     if (tabName === 'dashboard') cargarDashboard();
     else if (tabName === 'registro') cargarRegistro();
+    else if (tabName === 'asistencia') cargarAsistencia();
     else if (tabName === 'historial') cargarHistorial();
     else if (tabName === 'integrantes') renderTablaIntegrantes();
     else if (tabName === 'admin') cargarAdminData();
@@ -3382,11 +3528,16 @@
 
     try {
       const s1 = await rpc('apiObtenerReporteS1', [STATE.token, idPeriodo], 'Calculando consolidado mensual S-1...');
+      const promGuardado = s1.promedioAsistenciaFinSemana !== '' && s1.promedioAsistenciaFinSemana !== undefined
+        ? String(s1.promedioAsistenciaFinSemana) : '';
+      const notaAsis = promGuardado
+        ? 'Promedio detectado automáticamente desde Asistencia (S-3): ' + promGuardado + ' (puedes confirmarlo o modificarlo):'
+        : 'Aún no registraste asistencia S-3 para este mes. Puedes ingresarlo aquí o dejarlo vacío para editarlo luego en el PDF:';
       const asistenciaInput = prompt(
         'Reporte Mensual S-1 — ' + s1.tituloMes + '\n' +
         'Grupos con registro: ' + s1.gruposConRegistro + ' de ' + s1.gruposActivos + '\n\n' +
-        'Ingresa el "Promedio de asistencia a las reuniones del fin de semana" (opcional; puedes dejarlo vacío y editarlo luego en el PDF):',
-        ''
+        notaAsis,
+        promGuardado
       );
       if (asistenciaInput === null) return;
 
@@ -3535,6 +3686,296 @@
       descargarBlob(new Blob([pdfBytes], { type: 'application/pdf' }), nombreFile);
       ocultarLoader();
       toast('Reporte S-1 descargado: ' + nombreFile);
+    } catch (err) {
+      ocultarLoader();
+      toast(err.message, 'err');
+    }
+  }
+
+  /* ==================== TAB 2B: ASISTENCIA A REUNIONES (S-3-S) ==================== */
+  async function cargarAsistencia() {
+    const idPeriodo = document.getElementById('asis-periodo').value;
+    if (!idPeriodo) return;
+    try {
+      const data = await rpc('apiObtenerAsistencia', [STATE.token, idPeriodo], 'Cargando asistencia...');
+      STATE.asistenciaActual = data;
+
+      document.getElementById('asis-titulo-mes').textContent = data.periodo.tituloMes;
+      document.getElementById('asis-congregacion').value = data.nombreCongregacion || '';
+      document.getElementById('asis-obs').value = data.observacion || '';
+
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById('asis-es-' + i).value = data.entreSemana.semanas[i - 1] !== '' ? data.entreSemana.semanas[i - 1] : '';
+        document.getElementById('asis-fs-' + i).value = data.finDeSemana.semanas[i - 1] !== '' ? data.finDeSemana.semanas[i - 1] : '';
+      }
+
+      document.getElementById('asis-meta-info').textContent = data.fechaModificacion
+        ? 'Última modificación: ' + formatearFechaCorta(data.fechaModificacion, true) + ' por ' + data.usuarioModificacion
+        : 'Sin registro guardado aún para este mes.';
+
+      recalcularAsistenciaEnVivo();
+      renderResumenAnualAsistencia(data);
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function leerSemanasAsis(prefijo) {
+    const arr = [];
+    for (let i = 1; i <= 5; i++) {
+      const v = document.getElementById('asis-' + prefijo + '-' + i).value;
+      arr.push(v === '' ? '' : Number(v));
+    }
+    return arr;
+  }
+
+  function calcularStatsLocalSemanas(arr) {
+    let total = 0, cnt = 0;
+    arr.forEach(function (v) {
+      if (v !== '' && !isNaN(Number(v)) && Number(v) > 0) {
+        total += Number(v);
+        cnt++;
+      }
+    });
+    return {
+      total: total,
+      semanas: cnt,
+      promedio: cnt > 0 ? Math.round(total / cnt) : 0,
+      exacto: cnt > 0 ? (total / cnt).toFixed(1) : ''
+    };
+  }
+
+  function recalcularAsistenciaEnVivo() {
+    const es = calcularStatsLocalSemanas(leerSemanasAsis('es'));
+    const fs = calcularStatsLocalSemanas(leerSemanasAsis('fs'));
+
+    document.getElementById('asis-es-total').textContent = es.total;
+    document.getElementById('asis-es-prom').textContent = es.promedio;
+    document.getElementById('asis-es-exact').textContent = es.semanas > 0 ? ('(' + es.exacto + ' / ' + es.semanas + ' sem.)') : '';
+
+    document.getElementById('asis-fs-total').textContent = fs.total;
+    document.getElementById('asis-fs-prom').textContent = fs.promedio;
+    document.getElementById('asis-fs-exact').textContent = fs.semanas > 0 ? ('(' + fs.exacto + ' / ' + fs.semanas + ' sem.)') : '';
+
+    document.getElementById('asis-kpis').innerHTML =
+      kpiPastelCard('kpi-blue', 'grupos', 'Prom. Fin de Semana', fs.promedio, 'Se envía automático al S-1 (' + fs.semanas + ' sem.)') +
+      kpiPastelCard('kpi-green', 'doc', 'Prom. Entre Semana', es.promedio, es.semanas + ' semana(s) registradas') +
+      kpiPastelCard('kpi-purple', 'chart', 'Total Fin de Semana', fs.total, 'Asistencia acumulada del mes') +
+      kpiPastelCard('kpi-amber', 'clock', 'Total Entre Semana', es.total, 'Asistencia acumulada del mes');
+  }
+
+  async function guardarAsistenciaUI() {
+    const idPeriodo = document.getElementById('asis-periodo').value;
+    if (!idPeriodo) return;
+    const payload = {
+      idPeriodo: idPeriodo,
+      nombreCongregacion: document.getElementById('asis-congregacion').value.trim(),
+      entreSemana: leerSemanasAsis('es'),
+      finDeSemana: leerSemanasAsis('fs'),
+      observacion: document.getElementById('asis-obs').value.trim()
+    };
+    try {
+      const res = await rpc('apiGuardarAsistencia', [STATE.token, payload], 'Guardando asistencia...');
+      toast('Asistencia guardada (Prom. Fin de semana: ' + res.finDeSemana.promedio + ', Entre semana: ' + res.entreSemana.promedio + ').');
+      await cargarAsistencia();
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  function renderResumenAnualAsistencia(data) {
+    const lista = data.resumenAnual || [];
+    const tbody = document.getElementById('asis-anual-tbody');
+    tbody.innerHTML = lista.map(function (m) {
+      return '<tr>' +
+        '<td><strong>' + esc(m.mesNombre) + '</strong></td>' +
+        '<td class="text-center">' + (m.esPromedio > 0 ? '<strong>' + m.esPromedio + '</strong>' : '<span style="color:#94a3b8;">—</span>') + '</td>' +
+        '<td class="text-center">' + (m.fsPromedio > 0 ? '<strong style="color:var(--primary);">' + m.fsPromedio + '</strong>' : '<span style="color:#94a3b8;">—</span>') + '</td>' +
+        '<td><small style="color:var(--muted);">' + esc(m.observacion) + '</small></td>' +
+      '</tr>';
+    }).join('') +
+      '<tr style="background:#f1f5f9;font-weight:700;">' +
+        '<td>PROMEDIO ANUAL</td>' +
+        '<td class="text-center">' + (data.promedioAnualES || '—') + '</td>' +
+        '<td class="text-center" style="color:var(--primary);">' + (data.promedioAnualFS || '—') + '</td>' +
+        '<td></td>' +
+      '</tr>';
+
+    // Gráfico SVG de tendencia anual de asistencia
+    const box = document.getElementById('asis-trend-chart');
+    if (!box) return;
+    const W = 560, H = 225, padL = 42, padR = 18, padT = 16, padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    let maxVal = 0;
+    lista.forEach(function (m) { maxVal = Math.max(maxVal, m.esPromedio || 0, m.fsPromedio || 0); });
+    const yMax = maxVal <= 50 ? 50 : (Math.ceil(maxVal / 25) * 25);
+    const steps = 5;
+
+    let svg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">';
+    for (let s = 0; s <= steps; s++) {
+      const val = Math.round((yMax / steps) * s);
+      const y = padT + plotH - (plotH * s / steps);
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#e2e8f0" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10.5" fill="#64748b">' + val + '</text>';
+    }
+    const n = lista.length || 12;
+    function xPos(i) { return padL + (n > 1 ? (plotW * i / (n - 1)) : 0); }
+    function yPos(v) { return padT + plotH - (plotH * (Math.max(0, Number(v) || 0) / yMax)); }
+
+    lista.forEach(function (m, i) {
+      svg += '<text x="' + xPos(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">' + esc(m.mesCorto) + '</text>';
+    });
+
+    [
+      { key: 'esPromedio', color: '#16a34a', label: 'Entre semana' },
+      { key: 'fsPromedio', color: '#1d63c4', label: 'Fin de semana' }
+    ].forEach(function (ser) {
+      const pts = lista.map(function (m, i) { return xPos(i) + ',' + yPos(m[ser.key]); }).join(' ');
+      svg += '<polyline fill="none" stroke="' + ser.color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '"/>';
+      lista.forEach(function (m, i) {
+        svg += '<circle cx="' + xPos(i) + '" cy="' + yPos(m[ser.key]) + '" r="3.8" fill="' + ser.color + '" stroke="#ffffff" stroke-width="1.4"><title>' +
+          esc(m.mesNombre) + ' · ' + ser.label + ': ' + (m[ser.key] || 0) + '</title></circle>';
+      });
+    });
+    svg += '</svg>';
+    box.innerHTML = svg;
+  }
+
+  async function descargarReporteS3Pdf() {
+    if (!STATE.asistenciaActual) {
+      toast('Primero carga un mes de asistencia.', 'err');
+      return;
+    }
+    if (typeof PDFLib === 'undefined') {
+      toast('La descarga del PDF S-3 está disponible desde el enlace web de GitHub Pages.', 'err');
+      return;
+    }
+    try {
+      mostrarLoader('Generando PDF editable S-3-S...');
+      const pdfDoc = await PDFLib.PDFDocument.create();
+      const page = pdfDoc.addPage([612, 460]); // Formato tarjeta horizontal estilo S-3-S
+      const fontReg = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+      const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+      const form = pdfDoc.getForm();
+      const rgb = PDFLib.rgb;
+      const black = rgb(0.05, 0.05, 0.05);
+      const muted = rgb(0.35, 0.35, 0.35);
+
+      const titulo = 'INFORME DE ASISTENCIA A LAS REUNIONES';
+      const wTit = fontBold.widthOfTextAtSize(titulo, 15);
+      page.drawText(titulo, { x: (612 - wTit) / 2, y: 416, size: 15, font: fontBold, color: black });
+
+      const sub1 = '(La asistencia se contará una sola vez a mitad de cada reunión. Recuerden';
+      const sub2 = 'contar también a las personas aisladas o confinadas en casa que estén conectadas).';
+      page.drawText(sub1, { x: (612 - fontBold.widthOfTextAtSize(sub1, 9.5)) / 2, y: 392, size: 9.5, font: fontBold, color: black });
+      page.drawText(sub2, { x: (612 - fontBold.widthOfTextAtSize(sub2, 9.5)) / 2, y: 378, size: 9.5, font: fontBold, color: black });
+
+      const congVal = document.getElementById('asis-congregacion').value.trim();
+      const mesVal = STATE.asistenciaActual.periodo.tituloMes;
+
+      page.drawText('Nombre de la congregación:', { x: 36, y: 334, size: 10.5, font: fontBold, color: black });
+      const tfCong = form.createTextField('s3_congregacion');
+      tfCong.setText(congVal);
+      tfCong.addToPage(page, { x: 184, y: 329, width: 196, height: 18, borderWidth: 0, font: fontReg });
+      tfCong.setFontSize(10.5);
+      tfCong.updateAppearances(fontReg);
+      page.drawLine({ start: { x: 184, y: 329 }, end: { x: 380, y: 329 }, thickness: 0.8, color: black });
+
+      page.drawText('Mes:', { x: 390, y: 334, size: 10.5, font: fontBold, color: black });
+      const tfMes = form.createTextField('s3_mes');
+      tfMes.setText(mesVal);
+      tfMes.addToPage(page, { x: 420, y: 329, width: 156, height: 18, borderWidth: 0, font: fontReg });
+      tfMes.setFontSize(10.5);
+      tfMes.updateAppearances(fontReg);
+      page.drawLine({ start: { x: 420, y: 329 }, end: { x: 576, y: 329 }, thickness: 0.8, color: black });
+
+      // Tabla exacta S-3-S (8 columnas)
+      const colX = [36, 134, 198, 262, 326, 390, 454, 514, 576];
+      const rowY = [308, 256, 178, 100]; // Top header, bottom header, bottom ES, bottom FS
+      const tableW = colX[8] - colX[0];
+      const tableH = rowY[0] - rowY[3];
+
+      page.drawRectangle({ x: colX[0], y: rowY[3], width: tableW, height: tableH, borderColor: black, borderWidth: 1.2 });
+      for (let c = 1; c < colX.length - 1; c++) {
+        page.drawLine({ start: { x: colX[c], y: rowY[0] }, end: { x: colX[c], y: rowY[3] }, thickness: 0.9, color: black });
+      }
+      for (let r = 1; r < rowY.length - 1; r++) {
+        page.drawLine({ start: { x: colX[0], y: rowY[r] }, end: { x: colX[8], y: rowY[r] }, thickness: 0.9, color: black });
+      }
+
+      const headers = [
+        [''],
+        ['Primera', 'semana'],
+        ['Segunda', 'semana'],
+        ['Tercera', 'semana'],
+        ['Cuarta', 'semana'],
+        ['Quinta', 'semana'],
+        ['Total'],
+        ['Promedio']
+      ];
+      headers.forEach(function (lines, idx) {
+        const cx = (colX[idx] + colX[idx + 1]) / 2;
+        if (lines.length === 2) {
+          page.drawText(lines[0], { x: cx - fontBold.widthOfTextAtSize(lines[0], 9.5) / 2, y: 286, size: 9.5, font: fontBold, color: black });
+          page.drawText(lines[1], { x: cx - fontBold.widthOfTextAtSize(lines[1], 9.5) / 2, y: 273, size: 9.5, font: fontBold, color: black });
+        } else if (lines[0]) {
+          page.drawText(lines[0], { x: cx - fontBold.widthOfTextAtSize(lines[0], 9.5) / 2, y: 279, size: 9.5, font: fontBold, color: black });
+        }
+      });
+
+      // Etiquetas de filas
+      const rowLabels = [
+        { yMid: 217, lines: ['Reunión', 'de entre', 'semana'] },
+        { yMid: 139, lines: ['Reunión', 'del fin de', 'semana'] }
+      ];
+      rowLabels.forEach(function (rl) {
+        const cx = (colX[0] + colX[1]) / 2;
+        rl.lines.forEach(function (ln, idx) {
+          const y = rl.yMid + 12 - idx * 13;
+          page.drawText(ln, { x: cx - fontBold.widthOfTextAtSize(ln, 9.5) / 2, y: y, size: 9.5, font: fontBold, color: black });
+        });
+      });
+
+      // Valores actuales (editables en el PDF)
+      const esArr = leerSemanasAsis('es');
+      const fsArr = leerSemanasAsis('fs');
+      const esSt = calcularStatsLocalSemanas(esArr);
+      const fsSt = calcularStatsLocalSemanas(fsArr);
+
+      const filasDatos = [
+        { pref: 's3_es', yBot: rowY[2] + 18, vals: [esArr[0], esArr[1], esArr[2], esArr[3], esArr[4], esSt.total || '', esSt.promedio || ''] },
+        { pref: 's3_fs', yBot: rowY[3] + 18, vals: [fsArr[0], fsArr[1], fsArr[2], fsArr[3], fsArr[4], fsSt.total || '', fsSt.promedio || ''] }
+      ];
+
+      filasDatos.forEach(function (fd) {
+        fd.vals.forEach(function (v, idx) {
+          const cIdx = idx + 1;
+          const x = colX[cIdx] + 4;
+          const w = (colX[cIdx + 1] - colX[cIdx]) - 8;
+          const tf = form.createTextField(fd.pref + '_' + cIdx);
+          tf.setText(v !== '' && v !== null && v !== undefined ? String(v) : '');
+          tf.setAlignment(PDFLib.TextAlignment.Center);
+          tf.addToPage(page, { x: x, y: fd.yBot, width: w, height: 40, borderWidth: 0, font: idx >= 5 ? fontBold : fontReg });
+          tf.setFontSize(idx >= 5 ? 13 : 12);
+          tf.updateAppearances(idx >= 5 ? fontBold : fontReg);
+        });
+      });
+
+      const obs = document.getElementById('asis-obs').value.trim();
+      if (obs) {
+        page.drawText('Notas: ' + obs, { x: 36, y: 76, size: 8.5, font: fontReg, color: muted });
+      }
+      page.drawText('S-3-S  10/15', { x: 36, y: 42, size: 9, font: fontReg, color: black });
+
+      const acroFormDict = pdfDoc.catalog.lookupMaybe(PDFLib.PDFName.of('AcroForm'), PDFLib.PDFDict);
+      if (acroFormDict) acroFormDict.set(PDFLib.PDFName.of('NeedAppearances'), PDFLib.PDFBool.True);
+
+      const bytes = await pdfDoc.save();
+      const nombreFile = 'S3_' + STATE.asistenciaActual.periodo.anioCalendario + '_' + nombreArchivoSeguro(STATE.asistenciaActual.periodo.mesNombre) + '.pdf';
+      descargarBlob(new Blob([bytes], { type: 'application/pdf' }), nombreFile);
+      ocultarLoader();
+      toast('PDF editable S-3 descargado: ' + nombreFile);
     } catch (err) {
       ocultarLoader();
       toast(err.message, 'err');
