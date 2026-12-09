@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title><?= appName ?></title>
+  <?!= include('Styles'); ?>
+</head>
+<body>
+
+  <!-- LOADER GLOBAL -->
+  <div id="loader" class="loader-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loader-text" style="font-weight:600;color:#334155;">Cargando...</div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ==================== PANTALLA DE LOGIN ==================== -->
+  <section id="view-login" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </div>
+      <h1><?= appName ?></h1>
+      <p>Sistema de Informes Mensuales por Grupo y Trazabilidad de Privilegios</p>
+
+      <div id="login-error" class="alert alert-danger hidden"></div>
+
+      <form id="form-login" onsubmit="manejarLogin(event)">
+        <div class="field" style="margin-bottom:14px;">
+          <label for="login-usuario">Usuario o correo</label>
+          <input id="login-usuario" type="text" placeholder="Ej: admin, grupo1, grupo2..." autocomplete="username" required>
+        </div>
+        <div class="field" style="margin-bottom:18px;">
+          <label for="login-pin">PIN / Clave</label>
+          <input id="login-pin" type="password" placeholder="Ingresa tu PIN" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">
+          Iniciar sesi&#243;n
+        </button>
+      </form>
+      <p style="margin-top:16px;margin-bottom:0;font-size:11.5px;text-align:center;color:#94a3b8;">
+        Versi&#243;n <?= appVersion ?> &#183; Acceso seguro por grupo y rol
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== APLICACION PRINCIPAL ==================== -->
+  <div id="app-shell" class="app-layout hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" onclick="toggleSidebarMobile(false)"></div>
+
+    <!-- SIDEBAR IZQUIERDO -->
+    <aside id="app-sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <div>
+          <div class="sidebar-brand-title">SGIM<br>Congregaci&#243;n</div>
+          <div class="sidebar-brand-sub">Informes y Trazabilidad</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="main-nav">
+        <button class="nav-tab active" data-tab="dashboard" onclick="cambiarTab('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Inicio (Dashboard)</span>
+        </button>
+        <button class="nav-tab" data-tab="registro" onclick="cambiarTab('registro')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
+          <span>Registro Mensual</span>
+        </button>
+        <button class="nav-tab" data-tab="ficha" onclick="cambiarTab('ficha')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="14"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M12 14l-4.5 2.5"/><path d="M12 14l4.5 2.5"/></svg>
+          <span>Ficha de Trazabilidad</span>
+        </button>
+        <button class="nav-tab" data-tab="historial" onclick="cambiarTab('historial')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span>Historial de Cambios</span>
+        </button>
+        <button class="nav-tab admin-only" data-tab="integrantes" onclick="cambiarTab('integrantes')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Integrantes</span>
+        </button>
+        <button class="nav-tab admin-only-strict" data-tab="admin" onclick="cambiarTab('admin')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Administraci&#243;n</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-emblem">
+          <svg width="46" height="28" viewBox="0 0 64 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 32L22 8l12 16 8-10 18 18H4z" fill="rgba(255,255,255,0.06)"/></svg>
+          <span class="sidebar-footer-label">Congregaci&#243;n</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUMNA PRINCIPAL -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebarMobile(true)" aria-label="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="topbar-role-badge" id="top-role-subtitle"></span>
+        </div>
+        <div class="user-bar">
+          <span class="user-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <strong id="top-user-name"></strong>
+          </span>
+          <button class="btn-top" onclick="abrirModalPin()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            PIN
+          </button>
+          <button class="btn-top" onclick="cerrarSesion()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Salir
+          </button>
+        </div>
+      </header>
+
+      <main class="container">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-panel">
+          <div class="page-header">
+            <div class="page-title-group">
+              <div class="page-title-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </div>
+              <div>
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Resumen del seguimiento de informes por grupo</p>
+              </div>
+            </div>
+            <div class="page-controls">
+              <label class="inline-filter">
+                A&#241;o de servicio:
+                <select id="dash-anio" onchange="onCambioAnioDash()"></select>
+              </label>
+              <label class="inline-filter">
+                Mes:
+                <select id="dash-periodo" onchange="cargarDashboard()"></select>
+              </label>
+              <button class="btn btn-primary" onclick="cargarDashboard()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Actualizar
+              </button>
+              <button class="btn btn-outline admin-only" onclick="ejecutarSincronizarSheets()" title="Actualiza las hojas resumen en Google Sheets">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                Sincronizar Sheets
+              </button>
+            </div>
+          </div>
+
+          <div id="dash-kpis" class="kpi-grid"></div>
+
+          <!-- SEGUIMIENTO POR GRUPO -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <h2 class="card-title">Seguimiento por Grupo</h2>
+              </div>
+              <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                <div class="legend-row">
+                  <span class="legend-item"><span class="dot dot-green"></span> Con informe</span>
+                  <span class="legend-item"><span class="dot dot-amber"></span> En proceso</span>
+                  <span class="legend-item"><span class="dot dot-red"></span> Sin iniciar</span>
+                </div>
+                <div class="search-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input id="dash-buscar-grupo" type="text" placeholder="Buscar grupo..." oninput="filtrarGruposDashboard()">
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:48px;">N.&#176;</th>
+                    <th>Grupo</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-center">Informe</th>
+                    <th class="text-center">PR</th>
+                    <th class="text-center">PA</th>
+                    <th class="text-center">PUB</th>
+                    <th class="text-center">PNB</th>
+                    <th class="text-center">Horas</th>
+                    <th class="text-center">Cursos B&#237;blicos</th>
+                    <th style="min-width:155px;">Progreso</th>
+                    <th class="text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-grupos-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TENDENCIA (GRAFICO SVG) + ULTIMOS CAMBIOS -->
+          <div class="two-col">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header" style="margin-bottom:8px;">
+                <div class="card-title-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  <h3 class="card-title">Tendencia del A&#241;o de Servicio</h3>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-item"><span class="dot dot-blue"></span> Informes</span>
+                  <span class="legend-item"><span class="dot dot-green"></span> Horas</span>
+                  <span class="legend-item"><span class="dot dot-purple"></span> Cursos B&#237;blicos</span>
+                </div>
+              </div>
+              <div id="dash-trend-chart" class="chart-box"></div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header" style="margin-bottom:8px;">
+                <div class="card-title-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <h3 class="card-title">&#218;ltimos Cambios de Privilegio</h3>
+                </div>
+              </div>
+              <div id="dash-cambios-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: REGISTRO MENSUAL ==================== -->
+        <section id="tab-registro" class="tab-panel hidden">
+          <div class="page-header">
+            <div class="page-title-group">
+              <div class="page-title-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+              </div>
+              <div>
+                <h1 class="page-title">Registro Mensual</h1>
+                <p class="page-subtitle">Las categor&#237;as se precargan inteligentemente del mes anterior; cambia solo a quienes variaron privilegio.</p>
+              </div>
+            </div>
+            <div id="reg-estado-badge"></div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="field">
+                <label>Grupo</label>
+                <select id="reg-grupo" onchange="cargarRegistro()"></select>
+              </div>
+              <div class="field" style="min-width:120px;">
+                <label>A&#241;o de Servicio</label>
+                <select id="reg-anio" onchange="onCambioAnioReg()"></select>
+              </div>
+              <div class="field">
+                <label>Mes</label>
+                <select id="reg-periodo" onchange="cargarRegistro()"></select>
+              </div>
+              <div class="field grow">
+                <label>Buscar integrante</label>
+                <input id="reg-buscar" type="text" placeholder="Filtrar por nombre..." oninput="filtrarTablaRegistro()">
+              </div>
+              <div class="field">
+                <label>Filtrar categor&#237;a</label>
+                <select id="reg-filtro-cat" onchange="filtrarTablaRegistro()">
+                  <option value="">Todas</option>
+                  <option value="PR">PR - Precursor Regular</option>
+                  <option value="PA">PA - Precursor Auxiliar</option>
+                  <option value="PUB">PUB - Publicador</option>
+                  <option value="PNB">PNB - No Bautizado</option>
+                  <option value="INACTIVO">Inactivo</option>
+                  <option value="TRASLADADO">Trasladado</option>
+                </select>
+              </div>
+              <button id="btn-marcar-si" class="btn btn-soft-blue" onclick="marcarTodosParticiparon()" title="Marca SI a los PUB y PNB sin marcar">
+                &#10004; Marcar PUB/PNB S&#205;
+              </button>
+            </div>
+
+            <div id="reg-alerta" class="alert hidden"></div>
+            <div id="reg-summary-strip" class="summary-strip"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:42px;">#</th>
+                    <th>Integrante</th>
+                    <th style="width:140px;">Categor&#237;a del Mes</th>
+                    <th style="width:105px;" class="text-center">Particip&#243;</th>
+                    <th style="width:92px;" class="text-center">Horas</th>
+                    <th style="width:98px;" class="text-center">C. B&#237;blicos</th>
+                    <th>Observaci&#243;n (opcional)</th>
+                  </tr>
+                </thead>
+                <tbody id="reg-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+              <label for="reg-obs-general">Observaci&#243;n general del grupo para este mes</label>
+              <input id="reg-obs-general" type="text" placeholder="Ej: Todos los informes verificados, 1 hermano estuvo de viaje...">
+            </div>
+
+            <div class="sticky-actions">
+              <div style="font-size:12px;color:var(--muted);" id="reg-meta-info"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;" id="reg-botones-accion">
+                <button id="btn-guardar-borrador" class="btn btn-outline" onclick="guardarInforme('BORRADOR')">Guardar borrador</button>
+                <button id="btn-enviar-informe" class="btn btn-primary" onclick="guardarInforme('ENVIAR')">Enviar informe</button>
+                <button id="btn-aprobar-informe" class="btn btn-success hidden" onclick="revisarInforme('APROBADO')">Aprobar</button>
+                <button id="btn-observar-informe" class="btn btn-warning hidden" onclick="pedirObservacionInforme()">Observar</button>
+                <button id="btn-reabrir-informe" class="btn btn-outline hidden" onclick="revisarInforme('BORRADOR')">Reabrir</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: FICHA INDIVIDUAL DE TRAZABILIDAD ==================== -->
+        <section id="tab-ficha" class="tab-panel hidden">
+          <div class="page-header no-print">
+            <div class="page-title-group">
+              <div class="page-title-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="14"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M12 14l-4.5 2.5"/><path d="M12 14l4.5 2.5"/></svg>
+              </div>
+              <div>
+                <h1 class="page-title">Ficha de Trazabilidad</h1>
+                <p class="page-subtitle">Horas totales, horas PR/PA, meses exactos con cada privilegio e historial completo por persona.</p>
+              </div>
+            </div>
+            <button class="btn btn-outline" onclick="window.print()">Imprimir / PDF</button>
+          </div>
+
+          <div class="card no-print">
+            <div class="toolbar" style="margin-bottom:0;">
+              <div class="field">
+                <label>Filtrar por grupo</label>
+                <select id="ficha-filtro-grupo" onchange="poblarSelectPersonasFicha()"></select>
+              </div>
+              <div class="field grow">
+                <label>Buscar / Seleccionar integrante</label>
+                <input id="ficha-buscar-persona" type="text" placeholder="Escribe un nombre para filtrar..." oninput="poblarSelectPersonasFicha()" style="margin-bottom:6px;">
+                <select id="ficha-persona" onchange="cargarFichaPersona()"></select>
+              </div>
+              <div class="field">
+                <label>A&#241;o de Servicio</label>
+                <select id="ficha-anio" onchange="cargarFichaPersona()"></select>
+              </div>
+              <button class="btn btn-primary" onclick="cargarFichaPersona()">Consultar</button>
+            </div>
+          </div>
+
+          <div id="ficha-resultado" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="ficha-nombre"></h2>
+                  <p class="card-subtitle" id="ficha-subtitulo"></p>
+                </div>
+                <div id="ficha-badges"></div>
+              </div>
+
+              <div id="ficha-kpis" class="kpi-grid"></div>
+
+              <h3 class="card-title" style="font-size:14px;margin:14px 0 8px;">L&#237;nea de tiempo de privilegios (Setiembre &#8211; Agosto)</h3>
+              <div id="ficha-timeline" class="timeline-bar" style="margin-bottom:14px;"></div>
+
+              <h3 class="card-title" style="font-size:14px;margin:14px 0 8px;">Detalle de meses por cada privilegio</h3>
+              <div id="ficha-priv-grid" class="priv-grid"></div>
+
+              <h3 class="card-title" style="font-size:14px;margin:14px 0 8px;">Registro mes a mes</h3>
+              <div class="table-wrap" style="margin-bottom:16px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mes</th>
+                      <th>Grupo</th>
+                      <th class="text-center">Categor&#237;a</th>
+                      <th class="text-center">Particip&#243;</th>
+                      <th class="text-center">Horas</th>
+                      <th class="text-center">C. B&#237;blicos</th>
+                      <th>Observaci&#243;n</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ficha-meses-tbody"></tbody>
+                </table>
+              </div>
+
+              <h3 class="card-title" style="font-size:14px;margin:14px 0 8px;">Cambios de privilegio y grupo detectados</h3>
+              <div id="ficha-cambios-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: HISTORIAL GENERAL DE CAMBIOS ==================== -->
+        <section id="tab-historial" class="tab-panel hidden">
+          <div class="page-header">
+            <div class="page-title-group">
+              <div class="page-title-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><polyline points="12 7 12 12 15 14"/></svg>
+              </div>
+              <div>
+                <h1 class="page-title">Historial de Cambios</h1>
+                <p class="page-subtitle">Registro cronol&#243;gico de cambios entre PUB/PA/PR/PNB y traslados de grupo.</p>
+              </div>
+            </div>
+            <button class="btn btn-outline" onclick="cargarHistorial()">Actualizar</button>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="field">
+                <label>A&#241;o de servicio</label>
+                <select id="hist-anio" onchange="cargarHistorial()"></select>
+              </div>
+              <div class="field">
+                <label>Grupo</label>
+                <select id="hist-grupo" onchange="cargarHistorial()"></select>
+              </div>
+              <div class="field grow">
+                <label>Buscar</label>
+                <input id="hist-buscar" type="text" placeholder="Nombre, mes o tipo de cambio..." oninput="filtrarHistorialLocal()">
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>A&#241;o / Mes</th>
+                    <th>Integrante</th>
+                    <th>Grupo</th>
+                    <th class="text-center">De</th>
+                    <th class="text-center">A</th>
+                    <th>Tipo de Cambio</th>
+                    <th>Detalle</th>
+                    <th>Fecha / Usuario</th>
+                  </tr>
+                </thead>
+                <tbody id="hist-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: INTEGRANTES Y TRASLADOS ==================== -->
+        <section id="tab-integrantes" class="tab-panel hidden">
+          <div class="page-header">
+            <div class="page-title-group">
+              <div class="page-title-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div>
+                <h1 class="page-title">Integrantes</h1>
+                <p class="page-subtitle">Cada persona tiene un ID &#250;nico; si cambia de grupo, su trazabilidad anual permanece unida.</p>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="abrirModalIntegrante(null)">+ Nuevo Integrante</button>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="field">
+                <label>Grupo</label>
+                <select id="int-filtro-grupo" onchange="renderTablaIntegrantes()"></select>
+              </div>
+              <div class="field">
+                <label>Categor&#237;a base</label>
+                <select id="int-filtro-cat" onchange="renderTablaIntegrantes()">
+                  <option value="">Todas</option>
+                  <option value="PR">PR - Precursor Regular</option>
+                  <option value="PA">PA - Precursor Auxiliar</option>
+                  <option value="PUB">PUB - Publicador</option>
+                  <option value="PNB">PNB - Pub. No Bautizado</option>
+                  <option value="INACTIVO">INACTIVO</option>
+                  <option value="TRASLADADO">TRASLADADO</option>
+                </select>
+              </div>
+              <div class="field grow">
+                <label>Buscar nombre</label>
+                <input id="int-buscar" type="text" placeholder="Escribe para buscar..." oninput="renderTablaIntegrantes()">
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre Completo</th>
+                    <th>Grupo Actual</th>
+                    <th class="text-center">Cat. Base</th>
+                    <th class="text-center">PA Continuo</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="int-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: ADMINISTRACION ==================== -->
+        <section id="tab-admin" class="tab-panel hidden">
+          <div class="page-header">
+            <div class="page-title-group">
+              <div class="page-title-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </div>
+              <div>
+                <h1 class="page-title">Administraci&#243;n</h1>
+                <p class="page-subtitle">Gesti&#243;n de periodos anuales, grupos de servicio, usuarios y auditor&#237;a del sistema.</p>
+              </div>
+            </div>
+            <button class="btn btn-outline" onclick="cargarAdminData()">Actualizar</button>
+          </div>
+
+          <div class="two-col-eq">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Periodos Mensuales</h3>
+                  <p class="card-subtitle">Controla qu&#233; meses est&#225;n abiertos para registro.</p>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <input id="admin-nuevo-anio" type="number" placeholder="Ej: 2027" style="width:95px;">
+                  <button class="btn btn-primary btn-sm" onclick="crearNuevoAnio()">+ Crear A&#241;o</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px;">
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <label style="font-size:12px;font-weight:600;color:var(--muted);">Ver a&#241;o:</label>
+                  <select id="admin-filtro-anio" onchange="renderTablaPeriodos()"></select>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="eliminarAnioSeleccionado()" title="Solo permite eliminar a&#241;os sin informes guardados">Eliminar a&#241;o</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>A&#241;o</th>
+                      <th>Mes</th>
+                      <th class="text-center">Estado</th>
+                      <th class="text-right">Acci&#243;n</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-periodos-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Usuarios y Permisos</h3>
+                  <p class="card-subtitle">Administra responsables de grupo y sus PINs.</p>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="abrirModalUsuario(null)">+ Nuevo Usuario</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Usuario</th>
+                      <th>Nombre</th>
+                      <th>Rol / Grupo</th>
+                      <th class="text-center">Estado</th>
+                      <th class="text-right">Editar</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-usuarios-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Gesti&#243;n de Grupos de Servicio</h3>
+                <p class="card-subtitle">Crea nuevos grupos (ej. GRUPO N&#176; 6) o elimina/archiva grupos sin integrantes preservando el historial.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="abrirModalGrupo(null)">+ Nuevo Grupo</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre del Grupo</th>
+                    <th>Responsable</th>
+                    <th class="text-center">Integrantes Activos</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-grupos-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Registro de Auditor&#237;a (&#218;ltimas 100 acciones)</h3>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Usuario</th>
+                    <th>Acci&#243;n</th>
+                    <th>Entidad</th>
+                    <th>Detalle</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-auditoria-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INTEGRANTE / TRASLADO ==================== -->
+  <div id="modal-integrante" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="modal-int-titulo">Nuevo Integrante</h3>
+      <input type="hidden" id="m-int-id">
+      <div class="field" style="margin-bottom:12px;">
+        <label>Nombre completo</label>
+        <input id="m-int-nombre" type="text" placeholder="APELLIDOS Y NOMBRES">
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Grupo asignado</label>
+        <select id="m-int-grupo"></select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div class="field">
+          <label>Categor&#237;a base</label>
+          <select id="m-int-cat">
+            <option value="PR">PR - Precursor Regular</option>
+            <option value="PA">PA - Precursor Auxiliar</option>
+            <option value="PUB">PUB - Publicador</option>
+            <option value="PNB">PNB - Pub. No Bautizado</option>
+            <option value="INACTIVO">INACTIVO</option>
+            <option value="TRASLADADO">TRASLADADO</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>&#191;PA Continuo?</label>
+          <select id="m-int-pa">
+            <option value="NO">NO (solo meses puntuales)</option>
+            <option value="S&#205;">S&#205; (arrastra PA cada mes)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Estado en el sistema</label>
+        <select id="m-int-estado">
+          <option value="ACTIVO">ACTIVO</option>
+          <option value="INACTIVO">INACTIVO (ocultar de formularios futuros)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Motivo / Nota (opcional, &#250;til en traslados o cambios)</label>
+        <input id="m-int-motivo" type="text" placeholder="Ej: Traslado del Grupo 2 al Grupo 4">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="cerrarModal('modal-integrante')">Cancelar</button>
+        <button class="btn btn-primary" onclick="submitIntegrante()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: USUARIO ==================== -->
+  <div id="modal-usuario" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="modal-usr-titulo">Nuevo Usuario</h3>
+      <input type="hidden" id="m-usr-id">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div class="field">
+          <label>Usuario</label>
+          <input id="m-usr-usuario" type="text" placeholder="Ej: grupo1">
+        </div>
+        <div class="field">
+          <label>PIN / Clave (vac&#237;o = no cambiar)</label>
+          <input id="m-usr-pin" type="password" placeholder="M&#237;n. 4 caracteres">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Nombre completo</label>
+        <input id="m-usr-nombre" type="text" placeholder="Nombre del responsable">
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Correo (opcional)</label>
+        <input id="m-usr-correo" type="email" placeholder="correo@gmail.com">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div class="field">
+          <label>Rol</label>
+          <select id="m-usr-rol" onchange="toggleGrupoUsuarioModal()">
+            <option value="RESPONSABLE">RESPONSABLE DE GRUPO</option>
+            <option value="SUPERVISOR">SUPERVISOR</option>
+            <option value="ADMIN">ADMINISTRADOR</option>
+          </select>
+        </div>
+        <div class="field" id="m-usr-grupo-wrap">
+          <label>Grupo asignado</label>
+          <select id="m-usr-grupo"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Estado</label>
+        <select id="m-usr-estado">
+          <option value="ACTIVO">ACTIVO</option>
+          <option value="INACTIVO">INACTIVO</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="cerrarModal('modal-usuario')">Cancelar</button>
+        <button class="btn btn-primary" onclick="submitUsuario()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GRUPO ==================== -->
+  <div id="modal-grupo" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="modal-grp-titulo">Nuevo Grupo de Servicio</h3>
+      <input type="hidden" id="m-grp-id">
+      <div class="field" style="margin-bottom:12px;">
+        <label>Nombre del grupo</label>
+        <input id="m-grp-nombre" type="text" placeholder="Ej: GRUPO N&#176; 6">
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Superintendente / Responsable (opcional)</label>
+        <input id="m-grp-responsable" type="text" placeholder="Nombre del responsable">
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Descripci&#243;n (opcional)</label>
+        <input id="m-grp-desc" type="text" placeholder="Ej: Grupo de Servicio N&#176; 6">
+      </div>
+      <div class="field" id="m-grp-estado-wrap" style="margin-bottom:12px;">
+        <label>Estado</label>
+        <select id="m-grp-estado">
+          <option value="ACTIVO">ACTIVO</option>
+          <option value="INACTIVO">INACTIVO (Archivado)</option>
+        </select>
+      </div>
+      <div id="m-grp-crear-usr-box" style="background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="m-grp-crear-usr" onchange="toggleCrearUsuarioGrupo()">
+          Crear tambi&#233;n usuario de acceso para este grupo
+        </label>
+        <div id="m-grp-usr-fields" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+          <div class="field">
+            <label>Usuario</label>
+            <input id="m-grp-nuevo-usr" type="text" placeholder="Ej: grupo6">
+          </div>
+          <div class="field">
+            <label>PIN inicial</label>
+            <input id="m-grp-nuevo-pin" type="password" placeholder="Ej: 6666">
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="cerrarModal('modal-grupo')">Cancelar</button>
+        <button class="btn btn-primary" onclick="submitGrupo()">Guardar Grupo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CAMBIAR MI PIN ==================== -->
+  <div id="modal-pin" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Cambiar mi PIN / Clave</h3>
+      <div class="field" style="margin-bottom:12px;">
+        <label>PIN actual</label>
+        <input id="m-pin-actual" type="password">
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Nuevo PIN (m&#237;nimo 4 caracteres)</label>
+        <input id="m-pin-nuevo" type="password">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="cerrarModal('modal-pin')">Cancelar</button>
+        <button class="btn btn-primary" onclick="submitCambiarPin()">Actualizar PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <?!= include('Scripts'); ?>
+</body>
+</html>
