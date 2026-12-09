@@ -972,7 +972,7 @@
         </button>
       </form>
       <p style="margin-top:16px;margin-bottom:0;font-size:11.5px;text-align:center;color:#94a3b8;">
-        Versi&#243;n 1.1.2 &#183; Acceso seguro por grupo y rol
+        Versi&#243;n 1.2.0 &#183; Acceso seguro por grupo y rol
       </p>
     </div>
   </section>
@@ -1079,6 +1079,10 @@
               <button class="btn btn-primary" onclick="cargarDashboard()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                 Actualizar
+              </button>
+              <button class="btn btn-soft-blue admin-only" onclick="descargarReporteS1Pdf()" title="Descarga el consolidado mensual de congregaci&#243;n (S-1) en PDF editable">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Reporte S-1 (PDF)
               </button>
               <button class="btn btn-outline admin-only" onclick="ejecutarSincronizarSheets()" title="Actualiza las hojas resumen en Google Sheets">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
@@ -3358,6 +3362,179 @@
       descargarBlob(zipBlob, nombreZip);
       ocultarLoader();
       toast('ZIP descargado con ' + tarjetas.length + ' PDFs editables S-21.');
+    } catch (err) {
+      ocultarLoader();
+      toast(err.message, 'err');
+    }
+  }
+
+  /* ==================== GENERADOR REPORTE MENSUAL S-1 (PDF EDITABLE) ==================== */
+  async function descargarReporteS1Pdf() {
+    const idPeriodo = document.getElementById('dash-periodo').value;
+    if (!idPeriodo) {
+      toast('Selecciona un mes en el Dashboard.', 'err');
+      return;
+    }
+    if (typeof PDFLib === 'undefined') {
+      toast('La descarga del Reporte S-1 (PDF) está disponible desde el enlace web de GitHub Pages.', 'err');
+      return;
+    }
+
+    try {
+      const s1 = await rpc('apiObtenerReporteS1', [STATE.token, idPeriodo], 'Calculando consolidado mensual S-1...');
+      const asistenciaInput = prompt(
+        'Reporte Mensual S-1 — ' + s1.tituloMes + '\n' +
+        'Grupos con registro: ' + s1.gruposConRegistro + ' de ' + s1.gruposActivos + '\n\n' +
+        'Ingresa el "Promedio de asistencia a las reuniones del fin de semana" (opcional; puedes dejarlo vacío y editarlo luego en el PDF):',
+        ''
+      );
+      if (asistenciaInput === null) return;
+
+      mostrarLoader('Generando PDF editable S-1...');
+      const pdfDoc = await PDFLib.PDFDocument.create();
+      const page = pdfDoc.addPage([595.28, 841.89]); // A4
+      const fontReg = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+      const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+      const form = pdfDoc.getForm();
+      const rgb = PDFLib.rgb;
+
+      const cTitle = rgb(0.06, 0.09, 0.16);
+      const cText = rgb(0.16, 0.21, 0.29);
+      const cMuted = rgb(0.40, 0.46, 0.54);
+      const cBorder = rgb(0.82, 0.85, 0.90);
+      const cCardBg = rgb(0.985, 0.99, 0.996);
+      const cFieldBg = rgb(1, 1, 1);
+
+      const left = 54;
+      const cardW = 487;
+      const padX = 20;
+
+      // Encabezado estilo JW Hub (S-1)
+      page.drawText('PREDICACIÓN Y ASISTENCIA A LAS REUNIONES (S-1)', {
+        x: left, y: 798, size: 9.5, font: fontBold, color: cMuted
+      });
+      page.drawText(s1.tituloMes, {
+        x: left, y: 769, size: 22, font: fontBold, color: cTitle
+      });
+      const subAnio = 'Año de servicio ' + s1.anioServicio;
+      const wSub = fontReg.widthOfTextAtSize(subAnio, 10);
+      page.drawText(subAnio, {
+        x: left + cardW - wSub, y: 774, size: 10, font: fontReg, color: cMuted
+      });
+      page.drawLine({
+        start: { x: left, y: 756 }, end: { x: left + cardW, y: 756 },
+        thickness: 1, color: cBorder
+      });
+
+      function dibujarCard(yBottom, height) {
+        page.drawRectangle({
+          x: left, y: yBottom, width: cardW, height: height,
+          color: cCardBg, borderColor: cBorder, borderWidth: 1
+        });
+      }
+
+      function agregarCampoNum(nombreCampo, x, y, valorInicial) {
+        const tf = form.createTextField(nombreCampo);
+        tf.setText(valorInicial !== null && valorInicial !== undefined ? String(valorInicial) : '');
+        tf.setAlignment(PDFLib.TextAlignment.Center);
+        tf.addToPage(page, {
+          x: x, y: y, width: 92, height: 25,
+          borderColor: cBorder, borderWidth: 1, backgroundColor: cFieldBg,
+          font: fontBold
+        });
+        tf.setFontSize(12);
+        tf.updateAppearances(fontBold);
+      }
+
+      // BLOQUE 1: Resumen general
+      dibujarCard(594, 148);
+      page.drawText('Todos los publicadores activos', {
+        x: left + padX, y: 718, size: 11, font: fontBold, color: cTitle
+      });
+      page.drawText('Total de personas de la congregación que informaron durante el mes (PUB, PNB, PA y PR).', {
+        x: left + padX, y: 704, size: 8.8, font: fontReg, color: cMuted
+      });
+      agregarCampoNum('s1_todos_activos', left + padX, 670, s1.todosActivos);
+
+      page.drawText('Promedio de asistencia a las reuniones del fin de semana', {
+        x: left + padX, y: 646, size: 11, font: fontBold, color: cTitle
+      });
+      agregarCampoNum('s1_asistencia', left + padX, 612, asistenciaInput.trim());
+
+      // BLOQUE 2: Publicadores (PUB + PNB)
+      dibujarCard(444, 136);
+      page.drawText('Publicadores', {
+        x: left + padX, y: 556, size: 13.5, font: fontBold, color: cTitle
+      });
+      page.drawText('(Solo Publicadores y Publicadores No Bautizados)', {
+        x: left + padX + 94, y: 557, size: 9, font: fontReg, color: cMuted
+      });
+      page.drawText('Cantidad de informes', {
+        x: left + padX, y: 534, size: 10, font: fontBold, color: cText
+      });
+      agregarCampoNum('s1_pub_informes', left + padX, 502, s1.publicadores.informes);
+
+      page.drawText('Cursos bíblicos', {
+        x: left + padX, y: 486, size: 10, font: fontBold, color: cText
+      });
+      agregarCampoNum('s1_pub_cursos', left + padX, 454, s1.publicadores.cursos);
+
+      // BLOQUE 3: Precursores auxiliares (PA)
+      dibujarCard(252, 178);
+      page.drawText('Precursores auxiliares', {
+        x: left + padX, y: 406, size: 13.5, font: fontBold, color: cTitle
+      });
+      page.drawText('Cantidad de informes', {
+        x: left + padX, y: 384, size: 10, font: fontBold, color: cText
+      });
+      agregarCampoNum('s1_pa_informes', left + padX, 352, s1.auxiliares.informes);
+
+      page.drawText('Horas', {
+        x: left + padX, y: 336, size: 10, font: fontBold, color: cText
+      });
+      agregarCampoNum('s1_pa_horas', left + padX, 304, s1.auxiliares.horas);
+
+      page.drawText('Cursos bíblicos', {
+        x: left + padX, y: 288, size: 10, font: fontBold, color: cText
+      });
+      agregarCampoNum('s1_pa_cursos', left + padX, 258, s1.auxiliares.cursos);
+
+      // BLOQUE 4: Precursores regulares (PR)
+      dibujarCard(60, 178);
+      page.drawText('Precursores regulares', {
+        x: left + padX, y: 214, size: 13.5, font: fontBold, color: cTitle
+      });
+      page.drawText('Cantidad de informes', {
+        x: left + padX, y: 192, size: 10, font: fontBold, color: cText
+      });
+      agregarCampoNum('s1_pr_informes', left + padX, 160, s1.regulares.informes);
+
+      page.drawText('Horas', {
+        x: left + padX, y: 144, size: 10, font: fontBold, color: cText
+      });
+      agregarCampoNum('s1_pr_horas', left + padX, 112, s1.regulares.horas);
+
+      page.drawText('Cursos bíblicos', {
+        x: left + padX, y: 96, size: 10, font: fontBold, color: cText
+      });
+      agregarCampoNum('s1_pr_cursos', left + padX, 66, s1.regulares.cursos);
+
+      // Pie de página
+      const pie = 'SGIM Congregación  ·  Grupos incluidos: ' + s1.gruposConRegistro + ' de ' + s1.gruposActivos +
+        '  ·  Emitido: ' + formatearFechaCorta(s1.generadoEn, true);
+      page.drawText(pie, { x: left, y: 32, size: 8.5, font: fontReg, color: cMuted });
+
+      // Asegurar editabilidad y apariencia en todos los visores PDF
+      const acroFormDict = pdfDoc.catalog.lookupMaybe(PDFLib.PDFName.of('AcroForm'), PDFLib.PDFDict);
+      if (acroFormDict) {
+        acroFormDict.set(PDFLib.PDFName.of('NeedAppearances'), PDFLib.PDFBool.True);
+      }
+
+      const pdfBytes = await pdfDoc.save();
+      const nombreFile = 'S1_' + s1.anioCalendario + '_' + nombreArchivoSeguro(s1.mesNombre) + '.pdf';
+      descargarBlob(new Blob([pdfBytes], { type: 'application/pdf' }), nombreFile);
+      ocultarLoader();
+      toast('Reporte S-1 descargado: ' + nombreFile);
     } catch (err) {
       ocultarLoader();
       toast(err.message, 'err');
