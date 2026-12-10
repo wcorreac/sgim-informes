@@ -972,7 +972,7 @@
         </button>
       </form>
       <p style="margin-top:16px;margin-bottom:0;font-size:11.5px;text-align:center;color:#94a3b8;">
-        Versi&#243;n 1.3.0 &#183; Acceso seguro por grupo y rol
+        Versi&#243;n 1.3.1 &#183; Acceso seguro por grupo y rol
       </p>
     </div>
   </section>
@@ -1125,10 +1125,10 @@
                     <th>Grupo</th>
                     <th class="text-center">Estado</th>
                     <th class="text-center">Informe</th>
-                    <th class="text-center">PR</th>
-                    <th class="text-center">PA</th>
-                    <th class="text-center">PUB</th>
-                    <th class="text-center">PNB</th>
+                    <th class="text-center">Regular</th>
+                    <th class="text-center">Auxiliar</th>
+                    <th class="text-center">Publicador</th>
+                    <th class="text-center">Pub. NB</th>
                     <th class="text-center">Horas</th>
                     <th class="text-center">Cursos B&#237;blicos</th>
                     <th style="min-width:155px;">Progreso</th>
@@ -1206,10 +1206,10 @@
                 <label>Filtrar categor&#237;a</label>
                 <select id="reg-filtro-cat" onchange="filtrarTablaRegistro()">
                   <option value="">Todas</option>
-                  <option value="PR">PR - Precursor Regular</option>
-                  <option value="PA">PA - Precursor Auxiliar</option>
-                  <option value="PUB">PUB - Publicador</option>
-                  <option value="PNB">PNB - No Bautizado</option>
+                  <option value="PR">Regular</option>
+                  <option value="PA">Auxiliar</option>
+                  <option value="PUB">Publicador</option>
+                  <option value="PNB">Publicador NB</option>
                   <option value="INACTIVO">Inactivo</option>
                   <option value="TRASLADADO">Trasladado</option>
                 </select>
@@ -1228,7 +1228,7 @@
                   <tr>
                     <th style="width:42px;">#</th>
                     <th>Integrante</th>
-                    <th style="width:140px;">Categor&#237;a del Mes</th>
+                    <th style="width:165px;">Categor&#237;a del Mes</th>
                     <th style="width:105px;" class="text-center">Particip&#243;</th>
                     <th style="width:92px;" class="text-center">Horas</th>
                     <th style="width:98px;" class="text-center">C. B&#237;blicos</th>
@@ -1535,12 +1535,12 @@
                 <label>Categor&#237;a base</label>
                 <select id="int-filtro-cat" onchange="renderTablaIntegrantes()">
                   <option value="">Todas</option>
-                  <option value="PR">PR - Precursor Regular</option>
-                  <option value="PA">PA - Precursor Auxiliar</option>
-                  <option value="PUB">PUB - Publicador</option>
-                  <option value="PNB">PNB - Pub. No Bautizado</option>
-                  <option value="INACTIVO">INACTIVO</option>
-                  <option value="TRASLADADO">TRASLADADO</option>
+                  <option value="PR">Regular</option>
+                  <option value="PA">Auxiliar</option>
+                  <option value="PUB">Publicador</option>
+                  <option value="PNB">Publicador NB</option>
+                  <option value="INACTIVO">Inactivo</option>
+                  <option value="TRASLADADO">Trasladado</option>
                 </select>
               </div>
               <div class="field grow">
@@ -1712,12 +1712,12 @@
         <div class="field">
           <label>Categor&#237;a base</label>
           <select id="m-int-cat">
-            <option value="PR">PR - Precursor Regular</option>
-            <option value="PA">PA - Precursor Auxiliar</option>
-            <option value="PUB">PUB - Publicador</option>
-            <option value="PNB">PNB - Pub. No Bautizado</option>
-            <option value="INACTIVO">INACTIVO</option>
-            <option value="TRASLADADO">TRASLADADO</option>
+            <option value="PR">Regular</option>
+            <option value="PA">Auxiliar</option>
+            <option value="PUB">Publicador</option>
+            <option value="PNB">Publicador NB</option>
+            <option value="INACTIVO">Inactivo</option>
+            <option value="TRASLADADO">Trasladado</option>
           </select>
         </div>
         <div class="field">
@@ -2004,9 +2004,22 @@
       .replace(/'/g, '&#39;');
   }
 
+  const ETIQUETAS_CAT = {
+    PR: 'Regular',
+    PA: 'Auxiliar',
+    PUB: 'Publicador',
+    PNB: 'Publicador NB',
+    INACTIVO: 'Inactivo',
+    TRASLADADO: 'Trasladado'
+  };
+
+  function etiquetaCat(cat) {
+    return ETIQUETAS_CAT[cat] || cat || '';
+  }
+
   function badgeCat(cat) {
     if (!cat) return '<span class="badge est-SIN_INICIAR">—</span>';
-    return '<span class="badge cat-' + esc(cat) + '">' + esc(cat) + '</span>';
+    return '<span class="badge cat-' + esc(cat) + '">' + esc(etiquetaCat(cat)) + '</span>';
   }
 
   function badgeEstado(est) {
@@ -2576,14 +2589,16 @@
       let hint = '';
       if (f.categoriaAnterior) {
         hint = '<span class="prev-hint ' + (cambioRespectoAnterior ? 'diff' : '') + '">' +
-          (cambioRespectoAnterior ? '⚡ Cambio: ' + esc(f.categoriaAnterior) + ' → ' + esc(f.categoriaMes) : 'Mes ant. (' + esc(f.mesAnterior) + '): ' + esc(f.categoriaAnterior)) +
+          (cambioRespectoAnterior
+            ? '⚡ Cambio: ' + esc(etiquetaCat(f.categoriaAnterior)) + ' → ' + esc(etiquetaCat(f.categoriaMes))
+            : 'Mes ant. (' + esc(f.mesAnterior) + '): ' + esc(etiquetaCat(f.categoriaAnterior))) +
         '</span>';
       } else if (f.paContinuo === 'SÍ' && f.categoriaMes === 'PA') {
-        hint = '<span class="prev-hint">PA Continuo</span>';
+        hint = '<span class="prev-hint">Auxiliar continuo</span>';
       }
 
       const optsCat = ['PR', 'PA', 'PUB', 'PNB', 'INACTIVO', 'TRASLADADO'].map(function (c) {
-        return '<option value="' + c + '"' + (f.categoriaMes === c ? ' selected' : '') + '>' + c + '</option>';
+        return '<option value="' + c + '"' + (f.categoriaMes === c ? ' selected' : '') + '>' + esc(etiquetaCat(c)) + '</option>';
       }).join('');
 
       // Participó SOLO aparece para PUB y PNB (PR y PA se registran con Horas)
@@ -2808,7 +2823,7 @@
 
     sel.innerHTML = '<option value="">— Selecciona un integrante (' + filtrados.length + ') —</option>' +
       filtrados.map(function (i) {
-        return '<option value="' + esc(i.idPersona) + '">' + esc(i.nombre) + ' (' + esc(nombreGrupoPorId(i.idGrupoActual)) + ' · ' + esc(i.categoriaBase) + ')</option>';
+        return '<option value="' + esc(i.idPersona) + '">' + esc(i.nombre) + ' (' + esc(nombreGrupoPorId(i.idGrupoActual)) + ' · ' + esc(etiquetaCat(i.categoriaBase)) + ')</option>';
       }).join('');
 
     if (valorPrevio && filtrados.some(function (i) { return i.idPersona === valorPrevio; })) {
