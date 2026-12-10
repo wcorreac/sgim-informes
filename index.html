@@ -972,7 +972,7 @@
         </button>
       </form>
       <p style="margin-top:16px;margin-bottom:0;font-size:11.5px;text-align:center;color:#94a3b8;">
-        Versi&#243;n 1.3.1 &#183; Acceso seguro por grupo y rol
+        Versi&#243;n 1.3.2 &#183; Acceso seguro por grupo y rol
       </p>
     </div>
   </section>
@@ -1211,7 +1211,7 @@
                   <option value="PUB">Publicador</option>
                   <option value="PNB">Publicador NB</option>
                   <option value="INACTIVO">Inactivo</option>
-                  <option value="TRASLADADO">Trasladado</option>
+                  <option value="TRASLADADO">Disciplinado</option>
                 </select>
               </div>
               <button id="btn-marcar-si" class="btn btn-soft-blue" onclick="marcarTodosParticiparon()" title="Marca SI a los PUB y PNB sin marcar">
@@ -1540,7 +1540,7 @@
                   <option value="PUB">Publicador</option>
                   <option value="PNB">Publicador NB</option>
                   <option value="INACTIVO">Inactivo</option>
-                  <option value="TRASLADADO">Trasladado</option>
+                  <option value="TRASLADADO">Disciplinado</option>
                 </select>
               </div>
               <div class="field grow">
@@ -1717,7 +1717,7 @@
             <option value="PUB">Publicador</option>
             <option value="PNB">Publicador NB</option>
             <option value="INACTIVO">Inactivo</option>
-            <option value="TRASLADADO">Trasladado</option>
+            <option value="TRASLADADO">Disciplinado</option>
           </select>
         </div>
         <div class="field">
@@ -2010,7 +2010,7 @@
     PUB: 'Publicador',
     PNB: 'Publicador NB',
     INACTIVO: 'Inactivo',
-    TRASLADADO: 'Trasladado'
+    TRASLADADO: 'Disciplinado'
   };
 
   function etiquetaCat(cat) {
@@ -2744,7 +2744,7 @@
       '<div class="sum-chip">' + badgeCat('PA') + ' <strong>' + pa + '</strong></div>' +
       '<div class="sum-chip">' + badgeCat('PUB') + ' <strong>' + pub + '</strong></div>' +
       '<div class="sum-chip">' + badgeCat('PNB') + ' <strong>' + pnb + '</strong></div>' +
-      (bajas ? '<div class="sum-chip">Inact/Tras: <strong>' + bajas + '</strong></div>' : '');
+      (bajas ? '<div class="sum-chip">Inact/Disc: <strong>' + bajas + '</strong></div>' : '');
   }
 
   async function guardarInforme(accion) {
@@ -2896,7 +2896,7 @@
         { k: 'PUB', nombre: 'Publicador' },
         { k: 'PNB', nombre: 'Pub. No Bautizado' },
         { k: 'INACTIVO', nombre: 'Inactivo' },
-        { k: 'TRASLADADO', nombre: 'Trasladado' }
+        { k: 'TRASLADADO', nombre: 'Disciplinado' }
       ];
       const privHtml = catsOrden.map(function (c) {
         const info = r.porCategoria[c.k];
